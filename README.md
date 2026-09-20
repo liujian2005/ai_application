@@ -29,6 +29,7 @@ python -m agent.rules --check --list                     # 校验并列出 31 �
 python -m agent.cli --photos .research/store1.jpg --camera 挂装正面 --store-id SH-0123
 python -m agent.cli --list                               # 历史检查记录
 python -m agent.cli --show <inspection_id>               # 查看某次报告
+#   网页里直接打开某次结果（便于分享/截图）：http://127.0.0.1:8000/?inspection=<inspection_id>
 python -m pytest -q                                      # 全量测试
 bash scripts/smoke.sh                                    # 冒烟（起服务→检查→报告→错误体）
 python eval/run_eval.py                                   # 与种子标注集对照，出分项分布

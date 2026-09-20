@@ -1066,6 +1066,29 @@
     });
   }
 
+  /* ---------- 深链：按检查编号直接打开结果（便于分享、留档与截图） ---------- */
+
+  function loadInspection(id) {
+    showBusy('正在载入检查记录 ' + id + '…');
+    return fetch('/api/inspections/' + encodeURIComponent(id), {
+      cache: 'no-store', headers: { 'Accept': 'application/json' }
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        hideBusy();
+        openReport(data);
+      })
+      .catch(function (err) {
+        hideBusy();
+        var msg = (err && err.message) ? err.message : '未知错误';
+        showBootError('打不开检查记录 ' + id + '（' + msg + '）。请确认编号正确、且后端正在运行。');
+        showView('upload');
+      });
+  }
+
   function boot() {
     cacheElements();
     renderGuide();
@@ -1074,8 +1097,11 @@
     checkHealth();
 
     var params = new URLSearchParams(window.location.search);
+    var inspection = params.get('inspection');
     if (params.get('demo') === '1') {
       loadDemoReport();
+    } else if (inspection) {
+      loadInspection(inspection);
     } else {
       showView('upload');
     }
