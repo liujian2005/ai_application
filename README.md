@@ -58,8 +58,25 @@ tests/                 182 个测试
 scripts/               wizard / demo / smoke
 docs/
   raw/ prd/ adr/ output/
-data/                  ⚠ 运行产物（已被 .gitignore 忽略）
+data/                  ⚠ 运行产物（已被 .gitignore 忽略；可随时整目录删除）
 ```
+
+### 每个目录的用途，以及"能不能删"
+
+| 目录 / 文件 | 是什么 | 删了会怎样 |
+|---|---|---|
+| `agent/` | 应用代码：规则库、质量门控、判定引擎、VLM 客户端、HTTP、前端 | **不能删**，项目本体 |
+| `tests/` | 182 个测试 | 不能删（质量闸门） |
+| `scripts/` | `wizard.sh` 配 Key 向导 / `demo.sh` 演示 / `smoke.sh` 冒烟 | 不能删 |
+| `eval/` | 评测 harness + 种子标注集 + 合成退化集脚本 | 不能删；其中 `eval/synth/images/`（28MB）**可删**，`python eval/synth/generate.py` 一条命令再生 |
+| `docs/` | `prd`（规格）`adr`（决策）`raw`（输入）`output`（验证与决策留档） | 不能删——**评审看的就是这里**；`output/archive/` 是 v1.0 时期的历史截图 |
+| `.agents/skills/` | 35 个项目级技能 + `skills-lock.json` | 可删（用户级 `~/.agents/skills/` 有同一份），但删了就不能随仓库复现 |
+| `data/` | 运行产物：检查记录 / HTML 报告 / 证据图 / 索引 | **可随时 `rm -rf data`**，代码与规则不受影响（会自动重建） |
+| `.research/` | 4 张真实素材 + 探针脚本 + 3 份报告 JSON | **照片必需**（`demo.sh` 依赖）；但它是第三方图库素材，不随仓库分发，换机器要按 `eval/README.md` 重下 |
+| 根目录 `*.md` | `项目要求.md`（题目）、`产品分析…md`（立项分析）、`02-项目开发全流程…md`（流程依据） | 不能删，是输入与依据 |
+| `.env` | 模型凭据（已在 `.gitignore`） | 删了会回到 mock 演示模式（页面出现"演示模式"横幅） |
+
+**判断标准只有一条：能不能用一条命令重新生成**——能的是产物（可删），不能的是资产（要留）。当前仓库 **30MB**（清理前 165MB）。
 
 ---
 
