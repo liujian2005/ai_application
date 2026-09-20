@@ -8,6 +8,9 @@ media/
 *.log
 eval/last_result.json
 
+# 合成退化集图片（约 28MB）：派生数据不入库；manifest 与脚本入库，见 eval/synth/README.md
+eval/synth/images/
+
 # 实测素材：4 张照片来自 Unsplash / Pexels（出处见《产品分析》附录 B），
 # 属第三方素材，不随仓库分发；本地复现方式见 eval/README.md「素材获取」
 .research/

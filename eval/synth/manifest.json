@@ -1,0 +1,987 @@
+{
+  "schema": "eval/synth/manifest.json v1",
+  "generated_by": "python eval/synth/generate.py",
+  "bases": [
+    "store1.jpg",
+    "store2.jpg",
+    "store3.jpg",
+    "store4.jpg"
+  ],
+  "level_semantics": {
+    "original": "0 = 原图（q92 重编码副本，作为无损基准）",
+    "blur": "level = 高斯模糊 sigma（px）",
+    "dark": "level = 亮度缩放倍数（0.40 = 乘以 0.40）",
+    "bright": "level = 亮度缩放倍数",
+    "occlude": "level = 黑色矩形覆盖的画面面积比例（居中，宽高各按 sqrt(面积) 缩）",
+    "rotate": "level = 逆时针旋转角度（°），画布扩展 + 边缘复制，不留黑角",
+    "rephotograph": "level = 翻拍强度档 1/2（详见 REPHOTO_PARAMS）",
+    "duplicate": "level = 变体号 1/2（1=jpeg q30 重编码，2=缩放 0.9 + jpeg q30）"
+  },
+  "label_semantics": {
+    "should_be_unjudgeable": "正类：应被判为不可判（质量不合格，相关项必须输出“无法判断”）",
+    "should_be_ok": "负类：应通过质量门控，不该被拦",
+    "borderline": "警告档：本应落在“略糊/偏暗”的警告档，不参与召回/误判分母"
+  },
+  "samples": [
+    {
+      "path": "eval/synth/images/store1_original_l0.jpg",
+      "base": "store1.jpg",
+      "kind": "original",
+      "level": 0.0,
+      "label": "should_be_ok",
+      "note": "原图 q92 重编码副本（基准负样本）",
+      "unit": "—",
+      "bytes": 440802
+    },
+    {
+      "path": "eval/synth/images/store1_blur_s1.jpg",
+      "base": "store1.jpg",
+      "kind": "blur",
+      "level": 1.0,
+      "label": "borderline",
+      "note": "GaussianBlur sigma=1",
+      "unit": "sigma",
+      "bytes": 345229
+    },
+    {
+      "path": "eval/synth/images/store1_blur_s2.jpg",
+      "base": "store1.jpg",
+      "kind": "blur",
+      "level": 2.0,
+      "label": "should_be_unjudgeable",
+      "note": "GaussianBlur sigma=2",
+      "unit": "sigma",
+      "bytes": 278856
+    },
+    {
+      "path": "eval/synth/images/store1_blur_s3.jpg",
+      "base": "store1.jpg",
+      "kind": "blur",
+      "level": 3.0,
+      "label": "should_be_unjudgeable",
+      "note": "GaussianBlur sigma=3",
+      "unit": "sigma",
+      "bytes": 251558
+    },
+    {
+      "path": "eval/synth/images/store1_blur_s4.jpg",
+      "base": "store1.jpg",
+      "kind": "blur",
+      "level": 4.0,
+      "label": "should_be_unjudgeable",
+      "note": "GaussianBlur sigma=4",
+      "unit": "sigma",
+      "bytes": 234762
+    },
+    {
+      "path": "eval/synth/images/store1_blur_s6.jpg",
+      "base": "store1.jpg",
+      "kind": "blur",
+      "level": 6.0,
+      "label": "should_be_unjudgeable",
+      "note": "GaussianBlur sigma=6",
+      "unit": "sigma",
+      "bytes": 210637
+    },
+    {
+      "path": "eval/synth/images/store1_dark_l075.jpg",
+      "base": "store1.jpg",
+      "kind": "dark",
+      "level": 0.75,
+      "label": "should_be_ok",
+      "note": "亮度缩放 ×0.75（像素值线性缩放）",
+      "unit": "scale",
+      "bytes": 403203
+    },
+    {
+      "path": "eval/synth/images/store1_dark_l055.jpg",
+      "base": "store1.jpg",
+      "kind": "dark",
+      "level": 0.55,
+      "label": "borderline",
+      "note": "亮度缩放 ×0.55（像素值线性缩放）",
+      "unit": "scale",
+      "bytes": 366364
+    },
+    {
+      "path": "eval/synth/images/store1_dark_l040.jpg",
+      "base": "store1.jpg",
+      "kind": "dark",
+      "level": 0.4,
+      "label": "should_be_unjudgeable",
+      "note": "亮度缩放 ×0.4（像素值线性缩放）",
+      "unit": "scale",
+      "bytes": 317940
+    },
+    {
+      "path": "eval/synth/images/store1_dark_l025.jpg",
+      "base": "store1.jpg",
+      "kind": "dark",
+      "level": 0.25,
+      "label": "should_be_unjudgeable",
+      "note": "亮度缩放 ×0.25（像素值线性缩放）",
+      "unit": "scale",
+      "bytes": 223897
+    },
+    {
+      "path": "eval/synth/images/store1_bright_l130.jpg",
+      "base": "store1.jpg",
+      "kind": "bright",
+      "level": 1.3,
+      "label": "should_be_ok",
+      "note": "亮度缩放 ×1.3",
+      "unit": "scale",
+      "bytes": 519538
+    },
+    {
+      "path": "eval/synth/images/store1_bright_l170.jpg",
+      "base": "store1.jpg",
+      "kind": "bright",
+      "level": 1.7,
+      "label": "should_be_unjudgeable",
+      "note": "亮度缩放 ×1.7",
+      "unit": "scale",
+      "bytes": 563887
+    },
+    {
+      "path": "eval/synth/images/store1_bright_l220.jpg",
+      "base": "store1.jpg",
+      "kind": "bright",
+      "level": 2.2,
+      "label": "should_be_unjudgeable",
+      "note": "亮度缩放 ×2.2",
+      "unit": "scale",
+      "bytes": 600237
+    },
+    {
+      "path": "eval/synth/images/store1_occlude_l010.jpg",
+      "base": "store1.jpg",
+      "kind": "occlude",
+      "level": 0.1,
+      "label": "should_be_ok",
+      "note": "居中黑色矩形覆盖画面 10%",
+      "unit": "area_frac",
+      "bytes": 395778
+    },
+    {
+      "path": "eval/synth/images/store1_occlude_l025.jpg",
+      "base": "store1.jpg",
+      "kind": "occlude",
+      "level": 0.25,
+      "label": "should_be_ok",
+      "note": "居中黑色矩形覆盖画面 25%",
+      "unit": "area_frac",
+      "bytes": 320953
+    },
+    {
+      "path": "eval/synth/images/store1_occlude_l040.jpg",
+      "base": "store1.jpg",
+      "kind": "occlude",
+      "level": 0.4,
+      "label": "should_be_unjudgeable",
+      "note": "居中黑色矩形覆盖画面 40%",
+      "unit": "area_frac",
+      "bytes": 259048
+    },
+    {
+      "path": "eval/synth/images/store1_occlude_l060.jpg",
+      "base": "store1.jpg",
+      "kind": "occlude",
+      "level": 0.6,
+      "label": "should_be_unjudgeable",
+      "note": "居中黑色矩形覆盖画面 60%",
+      "unit": "area_frac",
+      "bytes": 173524
+    },
+    {
+      "path": "eval/synth/images/store1_rotate_l002.jpg",
+      "base": "store1.jpg",
+      "kind": "rotate",
+      "level": 2.0,
+      "label": "should_be_ok",
+      "note": "逆时针旋转 2°（画布扩展 + BORDER_REPLICATE，不留黑角）",
+      "unit": "deg",
+      "bytes": 492387
+    },
+    {
+      "path": "eval/synth/images/store1_rotate_l005.jpg",
+      "base": "store1.jpg",
+      "kind": "rotate",
+      "level": 5.0,
+      "label": "should_be_ok",
+      "note": "逆时针旋转 5°（画布扩展 + BORDER_REPLICATE，不留黑角）",
+      "unit": "deg",
+      "bytes": 527683
+    },
+    {
+      "path": "eval/synth/images/store1_rotate_l010.jpg",
+      "base": "store1.jpg",
+      "kind": "rotate",
+      "level": 10.0,
+      "label": "should_be_ok",
+      "note": "逆时针旋转 10°（画布扩展 + BORDER_REPLICATE，不留黑角）",
+      "unit": "deg",
+      "bytes": 595078
+    },
+    {
+      "path": "eval/synth/images/store1_rephotograph_l1.jpg",
+      "base": "store1.jpg",
+      "kind": "rephotograph",
+      "level": 1.0,
+      "label": "should_be_unjudgeable",
+      "note": "屏幕翻拍模拟：缩小 ×0.5 → 放大回原尺寸 + 模糊 sigma=0.8 + 摩尔纹网格（幅度 0.045、周期 5px）+ JPEG q40",
+      "unit": "severity",
+      "bytes": 127514
+    },
+    {
+      "path": "eval/synth/images/store1_rephotograph_l2.jpg",
+      "base": "store1.jpg",
+      "kind": "rephotograph",
+      "level": 2.0,
+      "label": "should_be_unjudgeable",
+      "note": "屏幕翻拍模拟：缩小 ×0.35 → 放大回原尺寸 + 模糊 sigma=1.2 + 摩尔纹网格（幅度 0.06、周期 4px）+ JPEG q40",
+      "unit": "severity",
+      "bytes": 114122
+    },
+    {
+      "path": "eval/synth/images/store1_duplicate_l1.jpg",
+      "base": "store1.jpg",
+      "kind": "duplicate",
+      "level": 1.0,
+      "label": "should_be_ok",
+      "note": "原图直接重编码 JPEG q30",
+      "unit": "variant",
+      "bytes": 131868
+    },
+    {
+      "path": "eval/synth/images/store1_duplicate_l2.jpg",
+      "base": "store1.jpg",
+      "kind": "duplicate",
+      "level": 2.0,
+      "label": "should_be_ok",
+      "note": "缩放 0.9 后重编码 JPEG q30",
+      "unit": "variant",
+      "bytes": 106770
+    },
+    {
+      "path": "eval/synth/images/store2_original_l0.jpg",
+      "base": "store2.jpg",
+      "kind": "original",
+      "level": 0.0,
+      "label": "should_be_ok",
+      "note": "原图 q92 重编码副本（基准负样本）",
+      "unit": "—",
+      "bytes": 624634
+    },
+    {
+      "path": "eval/synth/images/store2_blur_s1.jpg",
+      "base": "store2.jpg",
+      "kind": "blur",
+      "level": 1.0,
+      "label": "borderline",
+      "note": "GaussianBlur sigma=1",
+      "unit": "sigma",
+      "bytes": 474006
+    },
+    {
+      "path": "eval/synth/images/store2_blur_s2.jpg",
+      "base": "store2.jpg",
+      "kind": "blur",
+      "level": 2.0,
+      "label": "should_be_unjudgeable",
+      "note": "GaussianBlur sigma=2",
+      "unit": "sigma",
+      "bytes": 363783
+    },
+    {
+      "path": "eval/synth/images/store2_blur_s3.jpg",
+      "base": "store2.jpg",
+      "kind": "blur",
+      "level": 3.0,
+      "label": "should_be_unjudgeable",
+      "note": "GaussianBlur sigma=3",
+      "unit": "sigma",
+      "bytes": 309257
+    },
+    {
+      "path": "eval/synth/images/store2_blur_s4.jpg",
+      "base": "store2.jpg",
+      "kind": "blur",
+      "level": 4.0,
+      "label": "should_be_unjudgeable",
+      "note": "GaussianBlur sigma=4",
+      "unit": "sigma",
+      "bytes": 275291
+    },
+    {
+      "path": "eval/synth/images/store2_blur_s6.jpg",
+      "base": "store2.jpg",
+      "kind": "blur",
+      "level": 6.0,
+      "label": "should_be_unjudgeable",
+      "note": "GaussianBlur sigma=6",
+      "unit": "sigma",
+      "bytes": 231640
+    },
+    {
+      "path": "eval/synth/images/store2_dark_l075.jpg",
+      "base": "store2.jpg",
+      "kind": "dark",
+      "level": 0.75,
+      "label": "should_be_ok",
+      "note": "亮度缩放 ×0.75（像素值线性缩放）",
+      "unit": "scale",
+      "bytes": 570154
+    },
+    {
+      "path": "eval/synth/images/store2_dark_l055.jpg",
+      "base": "store2.jpg",
+      "kind": "dark",
+      "level": 0.55,
+      "label": "borderline",
+      "note": "亮度缩放 ×0.55（像素值线性缩放）",
+      "unit": "scale",
+      "bytes": 517107
+    },
+    {
+      "path": "eval/synth/images/store2_dark_l040.jpg",
+      "base": "store2.jpg",
+      "kind": "dark",
+      "level": 0.4,
+      "label": "should_be_unjudgeable",
+      "note": "亮度缩放 ×0.4（像素值线性缩放）",
+      "unit": "scale",
+      "bytes": 454409
+    },
+    {
+      "path": "eval/synth/images/store2_dark_l025.jpg",
+      "base": "store2.jpg",
+      "kind": "dark",
+      "level": 0.25,
+      "label": "should_be_unjudgeable",
+      "note": "亮度缩放 ×0.25（像素值线性缩放）",
+      "unit": "scale",
+      "bytes": 317823
+    },
+    {
+      "path": "eval/synth/images/store2_bright_l130.jpg",
+      "base": "store2.jpg",
+      "kind": "bright",
+      "level": 1.3,
+      "label": "should_be_ok",
+      "note": "亮度缩放 ×1.3",
+      "unit": "scale",
+      "bytes": 738586
+    },
+    {
+      "path": "eval/synth/images/store2_bright_l170.jpg",
+      "base": "store2.jpg",
+      "kind": "bright",
+      "level": 1.7,
+      "label": "should_be_unjudgeable",
+      "note": "亮度缩放 ×1.7",
+      "unit": "scale",
+      "bytes": 807446
+    },
+    {
+      "path": "eval/synth/images/store2_bright_l220.jpg",
+      "base": "store2.jpg",
+      "kind": "bright",
+      "level": 2.2,
+      "label": "should_be_unjudgeable",
+      "note": "亮度缩放 ×2.2",
+      "unit": "scale",
+      "bytes": 852633
+    },
+    {
+      "path": "eval/synth/images/store2_occlude_l010.jpg",
+      "base": "store2.jpg",
+      "kind": "occlude",
+      "level": 0.1,
+      "label": "should_be_ok",
+      "note": "居中黑色矩形覆盖画面 10%",
+      "unit": "area_frac",
+      "bytes": 547901
+    },
+    {
+      "path": "eval/synth/images/store2_occlude_l025.jpg",
+      "base": "store2.jpg",
+      "kind": "occlude",
+      "level": 0.25,
+      "label": "should_be_ok",
+      "note": "居中黑色矩形覆盖画面 25%",
+      "unit": "area_frac",
+      "bytes": 442743
+    },
+    {
+      "path": "eval/synth/images/store2_occlude_l040.jpg",
+      "base": "store2.jpg",
+      "kind": "occlude",
+      "level": 0.4,
+      "label": "should_be_unjudgeable",
+      "note": "居中黑色矩形覆盖画面 40%",
+      "unit": "area_frac",
+      "bytes": 350487
+    },
+    {
+      "path": "eval/synth/images/store2_occlude_l060.jpg",
+      "base": "store2.jpg",
+      "kind": "occlude",
+      "level": 0.6,
+      "label": "should_be_unjudgeable",
+      "note": "居中黑色矩形覆盖画面 60%",
+      "unit": "area_frac",
+      "bytes": 247086
+    },
+    {
+      "path": "eval/synth/images/store2_rotate_l002.jpg",
+      "base": "store2.jpg",
+      "kind": "rotate",
+      "level": 2.0,
+      "label": "should_be_ok",
+      "note": "逆时针旋转 2°（画布扩展 + BORDER_REPLICATE，不留黑角）",
+      "unit": "deg",
+      "bytes": 685588
+    },
+    {
+      "path": "eval/synth/images/store2_rotate_l005.jpg",
+      "base": "store2.jpg",
+      "kind": "rotate",
+      "level": 5.0,
+      "label": "should_be_ok",
+      "note": "逆时针旋转 5°（画布扩展 + BORDER_REPLICATE，不留黑角）",
+      "unit": "deg",
+      "bytes": 721934
+    },
+    {
+      "path": "eval/synth/images/store2_rotate_l010.jpg",
+      "base": "store2.jpg",
+      "kind": "rotate",
+      "level": 10.0,
+      "label": "should_be_ok",
+      "note": "逆时针旋转 10°（画布扩展 + BORDER_REPLICATE，不留黑角）",
+      "unit": "deg",
+      "bytes": 795478
+    },
+    {
+      "path": "eval/synth/images/store2_rephotograph_l1.jpg",
+      "base": "store2.jpg",
+      "kind": "rephotograph",
+      "level": 1.0,
+      "label": "should_be_unjudgeable",
+      "note": "屏幕翻拍模拟：缩小 ×0.5 → 放大回原尺寸 + 模糊 sigma=0.8 + 摩尔纹网格（幅度 0.045、周期 5px）+ JPEG q40",
+      "unit": "severity",
+      "bytes": 169635
+    },
+    {
+      "path": "eval/synth/images/store2_rephotograph_l2.jpg",
+      "base": "store2.jpg",
+      "kind": "rephotograph",
+      "level": 2.0,
+      "label": "should_be_unjudgeable",
+      "note": "屏幕翻拍模拟：缩小 ×0.35 → 放大回原尺寸 + 模糊 sigma=1.2 + 摩尔纹网格（幅度 0.06、周期 4px）+ JPEG q40",
+      "unit": "severity",
+      "bytes": 148120
+    },
+    {
+      "path": "eval/synth/images/store2_duplicate_l1.jpg",
+      "base": "store2.jpg",
+      "kind": "duplicate",
+      "level": 1.0,
+      "label": "should_be_ok",
+      "note": "原图直接重编码 JPEG q30",
+      "unit": "variant",
+      "bytes": 185915
+    },
+    {
+      "path": "eval/synth/images/store2_duplicate_l2.jpg",
+      "base": "store2.jpg",
+      "kind": "duplicate",
+      "level": 2.0,
+      "label": "should_be_ok",
+      "note": "缩放 0.9 后重编码 JPEG q30",
+      "unit": "variant",
+      "bytes": 147686
+    },
+    {
+      "path": "eval/synth/images/store3_original_l0.jpg",
+      "base": "store3.jpg",
+      "kind": "original",
+      "level": 0.0,
+      "label": "should_be_ok",
+      "note": "原图 q92 重编码副本（基准负样本）",
+      "unit": "—",
+      "bytes": 267536
+    },
+    {
+      "path": "eval/synth/images/store3_blur_s1.jpg",
+      "base": "store3.jpg",
+      "kind": "blur",
+      "level": 1.0,
+      "label": "borderline",
+      "note": "GaussianBlur sigma=1",
+      "unit": "sigma",
+      "bytes": 222399
+    },
+    {
+      "path": "eval/synth/images/store3_blur_s2.jpg",
+      "base": "store3.jpg",
+      "kind": "blur",
+      "level": 2.0,
+      "label": "should_be_unjudgeable",
+      "note": "GaussianBlur sigma=2",
+      "unit": "sigma",
+      "bytes": 183794
+    },
+    {
+      "path": "eval/synth/images/store3_blur_s3.jpg",
+      "base": "store3.jpg",
+      "kind": "blur",
+      "level": 3.0,
+      "label": "should_be_unjudgeable",
+      "note": "GaussianBlur sigma=3",
+      "unit": "sigma",
+      "bytes": 169760
+    },
+    {
+      "path": "eval/synth/images/store3_blur_s4.jpg",
+      "base": "store3.jpg",
+      "kind": "blur",
+      "level": 4.0,
+      "label": "should_be_unjudgeable",
+      "note": "GaussianBlur sigma=4",
+      "unit": "sigma",
+      "bytes": 161591
+    },
+    {
+      "path": "eval/synth/images/store3_blur_s6.jpg",
+      "base": "store3.jpg",
+      "kind": "blur",
+      "level": 6.0,
+      "label": "should_be_unjudgeable",
+      "note": "GaussianBlur sigma=6",
+      "unit": "sigma",
+      "bytes": 150677
+    },
+    {
+      "path": "eval/synth/images/store3_dark_l075.jpg",
+      "base": "store3.jpg",
+      "kind": "dark",
+      "level": 0.75,
+      "label": "should_be_ok",
+      "note": "亮度缩放 ×0.75（像素值线性缩放）",
+      "unit": "scale",
+      "bytes": 252737
+    },
+    {
+      "path": "eval/synth/images/store3_dark_l055.jpg",
+      "base": "store3.jpg",
+      "kind": "dark",
+      "level": 0.55,
+      "label": "borderline",
+      "note": "亮度缩放 ×0.55（像素值线性缩放）",
+      "unit": "scale",
+      "bytes": 216354
+    },
+    {
+      "path": "eval/synth/images/store3_dark_l040.jpg",
+      "base": "store3.jpg",
+      "kind": "dark",
+      "level": 0.4,
+      "label": "should_be_unjudgeable",
+      "note": "亮度缩放 ×0.4（像素值线性缩放）",
+      "unit": "scale",
+      "bytes": 200301
+    },
+    {
+      "path": "eval/synth/images/store3_dark_l025.jpg",
+      "base": "store3.jpg",
+      "kind": "dark",
+      "level": 0.25,
+      "label": "should_be_unjudgeable",
+      "note": "亮度缩放 ×0.25（像素值线性缩放）",
+      "unit": "scale",
+      "bytes": 178030
+    },
+    {
+      "path": "eval/synth/images/store3_bright_l130.jpg",
+      "base": "store3.jpg",
+      "kind": "bright",
+      "level": 1.3,
+      "label": "should_be_ok",
+      "note": "亮度缩放 ×1.3",
+      "unit": "scale",
+      "bytes": 285316
+    },
+    {
+      "path": "eval/synth/images/store3_bright_l170.jpg",
+      "base": "store3.jpg",
+      "kind": "bright",
+      "level": 1.7,
+      "label": "should_be_unjudgeable",
+      "note": "亮度缩放 ×1.7",
+      "unit": "scale",
+      "bytes": 312592
+    },
+    {
+      "path": "eval/synth/images/store3_bright_l220.jpg",
+      "base": "store3.jpg",
+      "kind": "bright",
+      "level": 2.2,
+      "label": "should_be_unjudgeable",
+      "note": "亮度缩放 ×2.2",
+      "unit": "scale",
+      "bytes": 312200
+    },
+    {
+      "path": "eval/synth/images/store3_occlude_l010.jpg",
+      "base": "store3.jpg",
+      "kind": "occlude",
+      "level": 0.1,
+      "label": "should_be_ok",
+      "note": "居中黑色矩形覆盖画面 10%",
+      "unit": "area_frac",
+      "bytes": 250789
+    },
+    {
+      "path": "eval/synth/images/store3_occlude_l025.jpg",
+      "base": "store3.jpg",
+      "kind": "occlude",
+      "level": 0.25,
+      "label": "should_be_ok",
+      "note": "居中黑色矩形覆盖画面 25%",
+      "unit": "area_frac",
+      "bytes": 217385
+    },
+    {
+      "path": "eval/synth/images/store3_occlude_l040.jpg",
+      "base": "store3.jpg",
+      "kind": "occlude",
+      "level": 0.4,
+      "label": "should_be_unjudgeable",
+      "note": "居中黑色矩形覆盖画面 40%",
+      "unit": "area_frac",
+      "bytes": 189005
+    },
+    {
+      "path": "eval/synth/images/store3_occlude_l060.jpg",
+      "base": "store3.jpg",
+      "kind": "occlude",
+      "level": 0.6,
+      "label": "should_be_unjudgeable",
+      "note": "居中黑色矩形覆盖画面 60%",
+      "unit": "area_frac",
+      "bytes": 145752
+    },
+    {
+      "path": "eval/synth/images/store3_rotate_l002.jpg",
+      "base": "store3.jpg",
+      "kind": "rotate",
+      "level": 2.0,
+      "label": "should_be_ok",
+      "note": "逆时针旋转 2°（画布扩展 + BORDER_REPLICATE，不留黑角）",
+      "unit": "deg",
+      "bytes": 318816
+    },
+    {
+      "path": "eval/synth/images/store3_rotate_l005.jpg",
+      "base": "store3.jpg",
+      "kind": "rotate",
+      "level": 5.0,
+      "label": "should_be_ok",
+      "note": "逆时针旋转 5°（画布扩展 + BORDER_REPLICATE，不留黑角）",
+      "unit": "deg",
+      "bytes": 347199
+    },
+    {
+      "path": "eval/synth/images/store3_rotate_l010.jpg",
+      "base": "store3.jpg",
+      "kind": "rotate",
+      "level": 10.0,
+      "label": "should_be_ok",
+      "note": "逆时针旋转 10°（画布扩展 + BORDER_REPLICATE，不留黑角）",
+      "unit": "deg",
+      "bytes": 400611
+    },
+    {
+      "path": "eval/synth/images/store3_rephotograph_l1.jpg",
+      "base": "store3.jpg",
+      "kind": "rephotograph",
+      "level": 1.0,
+      "label": "should_be_unjudgeable",
+      "note": "屏幕翻拍模拟：缩小 ×0.5 → 放大回原尺寸 + 模糊 sigma=0.8 + 摩尔纹网格（幅度 0.045、周期 5px）+ JPEG q40",
+      "unit": "severity",
+      "bytes": 100297
+    },
+    {
+      "path": "eval/synth/images/store3_rephotograph_l2.jpg",
+      "base": "store3.jpg",
+      "kind": "rephotograph",
+      "level": 2.0,
+      "label": "should_be_unjudgeable",
+      "note": "屏幕翻拍模拟：缩小 ×0.35 → 放大回原尺寸 + 模糊 sigma=1.2 + 摩尔纹网格（幅度 0.06、周期 4px）+ JPEG q40",
+      "unit": "severity",
+      "bytes": 91430
+    },
+    {
+      "path": "eval/synth/images/store3_duplicate_l1.jpg",
+      "base": "store3.jpg",
+      "kind": "duplicate",
+      "level": 1.0,
+      "label": "should_be_ok",
+      "note": "原图直接重编码 JPEG q30",
+      "unit": "variant",
+      "bytes": 105944
+    },
+    {
+      "path": "eval/synth/images/store3_duplicate_l2.jpg",
+      "base": "store3.jpg",
+      "kind": "duplicate",
+      "level": 2.0,
+      "label": "should_be_ok",
+      "note": "缩放 0.9 后重编码 JPEG q30",
+      "unit": "variant",
+      "bytes": 85745
+    },
+    {
+      "path": "eval/synth/images/store4_original_l0.jpg",
+      "base": "store4.jpg",
+      "kind": "original",
+      "level": 0.0,
+      "label": "should_be_ok",
+      "note": "原图 q92 重编码副本（基准负样本）",
+      "unit": "—",
+      "bytes": 233081
+    },
+    {
+      "path": "eval/synth/images/store4_blur_s1.jpg",
+      "base": "store4.jpg",
+      "kind": "blur",
+      "level": 1.0,
+      "label": "borderline",
+      "note": "GaussianBlur sigma=1",
+      "unit": "sigma",
+      "bytes": 217513
+    },
+    {
+      "path": "eval/synth/images/store4_blur_s2.jpg",
+      "base": "store4.jpg",
+      "kind": "blur",
+      "level": 2.0,
+      "label": "should_be_unjudgeable",
+      "note": "GaussianBlur sigma=2",
+      "unit": "sigma",
+      "bytes": 196599
+    },
+    {
+      "path": "eval/synth/images/store4_blur_s3.jpg",
+      "base": "store4.jpg",
+      "kind": "blur",
+      "level": 3.0,
+      "label": "should_be_unjudgeable",
+      "note": "GaussianBlur sigma=3",
+      "unit": "sigma",
+      "bytes": 186226
+    },
+    {
+      "path": "eval/synth/images/store4_blur_s4.jpg",
+      "base": "store4.jpg",
+      "kind": "blur",
+      "level": 4.0,
+      "label": "should_be_unjudgeable",
+      "note": "GaussianBlur sigma=4",
+      "unit": "sigma",
+      "bytes": 179654
+    },
+    {
+      "path": "eval/synth/images/store4_blur_s6.jpg",
+      "base": "store4.jpg",
+      "kind": "blur",
+      "level": 6.0,
+      "label": "should_be_unjudgeable",
+      "note": "GaussianBlur sigma=6",
+      "unit": "sigma",
+      "bytes": 170382
+    },
+    {
+      "path": "eval/synth/images/store4_dark_l075.jpg",
+      "base": "store4.jpg",
+      "kind": "dark",
+      "level": 0.75,
+      "label": "should_be_ok",
+      "note": "亮度缩放 ×0.75（像素值线性缩放）",
+      "unit": "scale",
+      "bytes": 215746
+    },
+    {
+      "path": "eval/synth/images/store4_dark_l055.jpg",
+      "base": "store4.jpg",
+      "kind": "dark",
+      "level": 0.55,
+      "label": "borderline",
+      "note": "亮度缩放 ×0.55（像素值线性缩放）",
+      "unit": "scale",
+      "bytes": 198063
+    },
+    {
+      "path": "eval/synth/images/store4_dark_l040.jpg",
+      "base": "store4.jpg",
+      "kind": "dark",
+      "level": 0.4,
+      "label": "should_be_unjudgeable",
+      "note": "亮度缩放 ×0.4（像素值线性缩放）",
+      "unit": "scale",
+      "bytes": 171488
+    },
+    {
+      "path": "eval/synth/images/store4_dark_l025.jpg",
+      "base": "store4.jpg",
+      "kind": "dark",
+      "level": 0.25,
+      "label": "should_be_unjudgeable",
+      "note": "亮度缩放 ×0.25（像素值线性缩放）",
+      "unit": "scale",
+      "bytes": 129893
+    },
+    {
+      "path": "eval/synth/images/store4_bright_l130.jpg",
+      "base": "store4.jpg",
+      "kind": "bright",
+      "level": 1.3,
+      "label": "should_be_ok",
+      "note": "亮度缩放 ×1.3",
+      "unit": "scale",
+      "bytes": 243357
+    },
+    {
+      "path": "eval/synth/images/store4_bright_l170.jpg",
+      "base": "store4.jpg",
+      "kind": "bright",
+      "level": 1.7,
+      "label": "should_be_unjudgeable",
+      "note": "亮度缩放 ×1.7",
+      "unit": "scale",
+      "bytes": 254653
+    },
+    {
+      "path": "eval/synth/images/store4_bright_l220.jpg",
+      "base": "store4.jpg",
+      "kind": "bright",
+      "level": 2.2,
+      "label": "should_be_unjudgeable",
+      "note": "亮度缩放 ×2.2",
+      "unit": "scale",
+      "bytes": 267485
+    },
+    {
+      "path": "eval/synth/images/store4_occlude_l010.jpg",
+      "base": "store4.jpg",
+      "kind": "occlude",
+      "level": 0.1,
+      "label": "should_be_ok",
+      "note": "居中黑色矩形覆盖画面 10%",
+      "unit": "area_frac",
+      "bytes": 215191
+    },
+    {
+      "path": "eval/synth/images/store4_occlude_l025.jpg",
+      "base": "store4.jpg",
+      "kind": "occlude",
+      "level": 0.25,
+      "label": "should_be_ok",
+      "note": "居中黑色矩形覆盖画面 25%",
+      "unit": "area_frac",
+      "bytes": 178363
+    },
+    {
+      "path": "eval/synth/images/store4_occlude_l040.jpg",
+      "base": "store4.jpg",
+      "kind": "occlude",
+      "level": 0.4,
+      "label": "should_be_unjudgeable",
+      "note": "居中黑色矩形覆盖画面 40%",
+      "unit": "area_frac",
+      "bytes": 156380
+    },
+    {
+      "path": "eval/synth/images/store4_occlude_l060.jpg",
+      "base": "store4.jpg",
+      "kind": "occlude",
+      "level": 0.6,
+      "label": "should_be_unjudgeable",
+      "note": "居中黑色矩形覆盖画面 60%",
+      "unit": "area_frac",
+      "bytes": 119990
+    },
+    {
+      "path": "eval/synth/images/store4_rotate_l002.jpg",
+      "base": "store4.jpg",
+      "kind": "rotate",
+      "level": 2.0,
+      "label": "should_be_ok",
+      "note": "逆时针旋转 2°（画布扩展 + BORDER_REPLICATE，不留黑角）",
+      "unit": "deg",
+      "bytes": 274539
+    },
+    {
+      "path": "eval/synth/images/store4_rotate_l005.jpg",
+      "base": "store4.jpg",
+      "kind": "rotate",
+      "level": 5.0,
+      "label": "should_be_ok",
+      "note": "逆时针旋转 5°（画布扩展 + BORDER_REPLICATE，不留黑角）",
+      "unit": "deg",
+      "bytes": 295192
+    },
+    {
+      "path": "eval/synth/images/store4_rotate_l010.jpg",
+      "base": "store4.jpg",
+      "kind": "rotate",
+      "level": 10.0,
+      "label": "should_be_ok",
+      "note": "逆时针旋转 10°（画布扩展 + BORDER_REPLICATE，不留黑角）",
+      "unit": "deg",
+      "bytes": 333677
+    },
+    {
+      "path": "eval/synth/images/store4_rephotograph_l1.jpg",
+      "base": "store4.jpg",
+      "kind": "rephotograph",
+      "level": 1.0,
+      "label": "should_be_unjudgeable",
+      "note": "屏幕翻拍模拟：缩小 ×0.5 → 放大回原尺寸 + 模糊 sigma=0.8 + 摩尔纹网格（幅度 0.045、周期 5px）+ JPEG q40",
+      "unit": "severity",
+      "bytes": 96527
+    },
+    {
+      "path": "eval/synth/images/store4_rephotograph_l2.jpg",
+      "base": "store4.jpg",
+      "kind": "rephotograph",
+      "level": 2.0,
+      "label": "should_be_unjudgeable",
+      "note": "屏幕翻拍模拟：缩小 ×0.35 → 放大回原尺寸 + 模糊 sigma=1.2 + 摩尔纹网格（幅度 0.06、周期 4px）+ JPEG q40",
+      "unit": "severity",
+      "bytes": 83496
+    },
+    {
+      "path": "eval/synth/images/store4_duplicate_l1.jpg",
+      "base": "store4.jpg",
+      "kind": "duplicate",
+      "level": 1.0,
+      "label": "should_be_ok",
+      "note": "原图直接重编码 JPEG q30",
+      "unit": "variant",
+      "bytes": 79257
+    },
+    {
+      "path": "eval/synth/images/store4_duplicate_l2.jpg",
+      "base": "store4.jpg",
+      "kind": "duplicate",
+      "level": 2.0,
+      "label": "should_be_ok",
+      "note": "缩放 0.9 后重编码 JPEG q30",
+      "unit": "variant",
+      "bytes": 66305
+    }
+  ]
+}
