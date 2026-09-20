@@ -41,7 +41,7 @@
 | 17 | `tests/` 全量测试 | 12,15 | done | **182 passed**（截至 2026-09-20 收尾） |
 | 18 | `eval/` 评测 harness + 种子标注集 | 13 | done | 一致性 3/4（5 项因演示模式无法评测）；口径修正后不再把"模型能力受限"算作错判 |
 | 19 | 冒烟/演示/向导脚本 | 15 | done | `smoke.sh` **9 通过 / 0 失败**；`demo.sh` 出完整报告；`wizard.sh` 不打印 Key |
-| 20 | README（含偏差与未验证项）/ .env.example / 回滚 / docs-output 留档 | 全部 | done | `README.md` §8 偏差 9 条、§9 未验证 7 条；`docs/output/` 有截图与验证记录 |
+| 20 | README（含偏差与未验证项）/ .env.example / 回滚 / docs-output 留档 | 全部 | done | `README.md` §8 偏差 9 条、§9 未验证 **6 条**（原 7 条，第 1 条"真实模型链路"已于同日验证关闭）；`docs/output/` 有截图与验证记录 |
 
 ## 交付后遗留（明确不做，交下一阶段）
 

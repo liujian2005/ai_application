@@ -65,3 +65,23 @@
 
 > 判定口径上的三条边界准则（不合规的可指认性 / 看不清不算不合规 / 合规需正向证据）见 §3.1——
 > 它们是红线 1 的具体化，改动判定逻辑时必须同时满足。
+
+## 6. 文档约定：快照 vs 活文档（本项目踩过一次的坑）
+
+| 类型 | 例子 | 规则 |
+|---|---|---|
+| **活文档** | `README.md`、`docs/prd/**`、`CONTEXT.md`、`docs/adr` 的"状态/后果"行、`假设台账.md` | 必须与代码和事实一致；代码或事实一变，**同一轮内同步**，否则就是误导 |
+| **快照** | `docs/output/S6-验证记录.md`、`演示运行记录-冻结版.txt`、`smoke_report.json`、`eval/last_result.json` | **不回改正文**；只允许两件事：在文件头标注"性质：当日快照"；给已被后续工作关闭的条目加**删除线 + 关闭说明 + 指向新证据的链接** |
+
+**为什么写这条**：2026-09-20 当天发生过一次真实事故——用户提供了模型 Key、`README.md` §9 也已更新为"已验证"，但 `S6-验证记录.md` 的快照里仍写着"未发生任何真实 API 调用"，读者据此得出了**相反**的结论。
+
+**提交前自检（30 秒）**：
+
+```bash
+# ① 找"过期断言"：出现这些词的句子都要人工确认是否已失效
+grep -rn "未验证\|无任何模型凭据\|未发生任何真实\|待标定" README.md CONTEXT.md docs/ --include="*.md" | grep -v archive/
+# ② 找"数字漂移"：测试数 / 版本号在文档之间是否一致
+grep -rn "passed\|rules_version\|engine_version" README.md docs/ --include="*.md" | grep -v archive/
+# ③ 与代码对表
+python -m agent.rules --check | head -1 && python -c "from agent.contract import ENGINE_VERSION; print('engine', ENGINE_VERSION)"
+```
