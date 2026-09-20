@@ -53,7 +53,7 @@ agent/                 应用代码（本目录即"一个可运行的 agent"）
   cli.py               命令行入口
   web/                 单页前端（原生 HTML/CSS/JS，零构建）
 eval/                  评测 harness + 种子标注集（n=4，见 eval/README.md）
-tests/                 177 个测试
+tests/                 182 个测试
 scripts/               wizard / demo / smoke
 docs/
   raw/ prd/ adr/ output/
@@ -128,7 +128,7 @@ meta:
 | 闸门 | 命令 | 结果 |
 |---|---|---|
 | 编译 | `python -m compileall agent eval tests` | 通过 |
-| 测试 | `python -m pytest -q` | **177 passed** |
+| 测试 | `python -m pytest -q` | **182 passed** |
 | 规则库 | `python -m agent.rules --check` | 31 条 = 门控 4 + 检查项 27（6 类齐全） |
 | 冒烟 | `bash scripts/smoke.sh` | **9 通过 / 0 失败**（health/rules/inspect/证据图/HTML 报告/错误体/404/防穿越） |
 | 真实素材 | `bash scripts/demo.sh` | 4 张真实店铺照片跑通：2 条 CV 问题 + 23 条无法判断 + 证据图落盘 |

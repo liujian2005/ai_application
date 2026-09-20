@@ -82,6 +82,9 @@ class Tile(BaseModel):
     contrast: float
     under_ratio: float
     over_ratio: float
+    # 高光溢出判据（PH-002 主判据）：旧报告缺这两个字段时按 0.0 解析（向后兼容）
+    highlight_ratio: float = 0.0
+    highlight_flat_ratio: float = 0.0
 
 
 class PhotoQuality(BaseModel):

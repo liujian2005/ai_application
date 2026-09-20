@@ -69,6 +69,14 @@ rules:
 - `meta.required_cameras` ⇒ 必需机位清单，取值必须是契约 `Camera` 的合法机位（校验器强制）；
   本批次缺任一必需机位 → 整店结论 `无法判断`，`result_reason` 以"材料不全：缺少【…】机位照片"开头；
   **例外（安全优先）**：已确认的 高/中 严重度 finding 仍判"不合规"，材料不全不得把它们降级（`真实链路验证.md` §9）。
+- **质量门控阈值（PH-001~003）是 `agent/quality_gate.DEFAULT_TH` 的镜像**，两处必须同步改；
+  其中 PH-002 的**过曝主判据**是 `quality_gate` 按 tile 算的两个高光溢出指标
+  （`highlight_ratio` = L≥245 像素占比、`highlight_flat_ratio` = L≥225 且 3×3 邻域局部标准差<6 的像素占比），
+  `bright_fail` / `over_ratio_fail` 保留为辅助判据（不删）。取值依据与前后对照见
+  `docs/output/阈值标定报告.md` §过曝判据改造。
+- 质量门控的 tile 指标（契约 `Tile`）：`blur` / `mean_lum` / `contrast` / `under_ratio` / `over_ratio` /
+  `highlight_ratio` / `highlight_flat_ratio`；后两个为**可选字段**（默认 0.0），
+  旧报告缺字段时按 0.0 解析（向后兼容）。
 
 ## 3. 规则库校验（加载即失败，不静默）
 

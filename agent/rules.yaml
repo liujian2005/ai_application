@@ -2,7 +2,7 @@
 # 契约与校验规则见 docs/prd/00-foundation/数据模型与规则库Schema.md
 # 只允许改本文件来调整标准；严重度由本文件决定，模型无权修改。
 meta:
-  rules_version: "1.1.0"
+  rules_version: "1.2.0"
   updated: "2026-09-20"
   # 必需机位：本批次缺少其中任一机位 → 整店结论为“无法判断（材料不全）”（见 README §3 与 真实链路验证.md §4）
   required_cameras: [橱窗模特, 挂装正面, 叠装中岛, 鞋包配件, 通道与消防]
@@ -47,12 +47,12 @@ rules:
     method: quality_gate
     cameras: []
     applicable: { min_quality: fail, min_px_per_item: 0, brand_params: [] }
-    threshold: { dark_fail: 45.0, dark_warn: 70.0, bright_fail: 225.0, under_ratio_fail: 0.5, over_ratio_fail: 0.4 }
+    threshold: { dark_fail: 45.0, dark_warn: 70.0, bright_fail: 225.0, under_ratio_fail: 0.5, over_ratio_fail: 0.4, highlight_fail: 0.08, highlight_warn: 0.04, highlight_flat_fail: 0.08, highlight_flat_warn: 0.04 }
     on_low_confidence: cannot_judge
     requires_human: false
     remediation: "请开启店内照明后重拍，避免逆光与灯光直射镜头"
     configurable: false
-    notes: "gate 规则"
+    notes: "gate 规则；过曝以高光溢出为主判据（highlight_ratio: L≥245 像素占比；highlight_flat_ratio: L≥225 且 3×3 局部标准差<6 的像素占比），平均亮度 bright_fail 与过曝像素占比 over_ratio_fail 为辅助判据（保留，不删）。判据改造与标定见 docs/output/阈值标定报告.md §过曝判据改造"
 
   - id: PH-003
     category: 照片有效性

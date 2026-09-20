@@ -30,15 +30,25 @@ DEFAULT_TH: dict[str, float] = {
     "blur_warn": 140.0,         # < 140 → 略糊（warn）
     "dark_fail": 45.0,          # L 均值 < 45 → 过暗
     "dark_warn": 70.0,          # < 70 → 偏暗
-    "bright_fail": 225.0,       # L 均值 > 225 → 过曝
+    "bright_fail": 225.0,       # L 均值 > 225 → 过曝（**辅助判据**，见下）
     "under_ratio_fail": 0.50,   # 欠曝像素(L<25)占比 > 0.5 → 过暗
-    "over_ratio_fail": 0.40,    # 过曝像素(L>245)占比 > 0.4 → 过曝
+    "over_ratio_fail": 0.40,    # 过曝像素(L>245)占比 > 0.4 → 过曝（**辅助判据**）
+    # 过曝**主判据**＝高光溢出：暗底图整体调亮推不到 bright_fail，只能看溢出像素。
+    # 取值由 eval/synth 合成退化集标定（docs/output/阈值标定报告.md §过曝判据改造）：
+    # 「专项召回 100% 且不新拦合法照片」的平台里取中点，warn 取 fail 的一半。
+    "highlight_fail": 0.10,        # L ≥ 245（硬溢出）像素占比 > 0.10 → 过曝
+    "highlight_warn": 0.05,        # > 0.05 → 高光溢出（警告档）
+    "highlight_flat_fail": 0.08,   # L ≥ 225 且 3×3 邻域局部标准差 < 6（死白区）占比 > 0.08 → 过曝
+    "highlight_flat_warn": 0.04,   # > 0.04 → 高光溢出（警告档）
     "contrast_fail": 15.0,      # L 标准差 < 15 → 无细节（遮挡/纯色/失焦）
     "contrast_warn": 25.0,      # < 25 → 低对比
 }
 
 UNDER_PX = 25      # 欠曝像素阈值（LAB 的 L 通道，0-255）
-OVER_PX = 245      # 过曝像素阈值
+OVER_PX = 245      # 过曝像素阈值（旧 `over_ratio` 用严格 `>`，口径保持不动）
+HIGHLIGHT_PX = 245  # 高光溢出（硬溢出）像素阈值：`highlight_ratio` 用 `≥`（新判据口径）
+FLAT_PX = 225       # 死白区候选像素阈值：L ≥ 225
+FLAT_STD_MAX = 6.0  # 3×3 邻域局部标准差 < 6 → 该像素所在邻域已失去纹理
 
 # 24 块的位置名：纵向 4 档（TILE_ROWS）× 横向 6 档（TILE_COLS），组合后两两不重复，
 # 形如「上左」「中上中右」「下最右」。横向 6 档是 4 档命名（左/中左/中右/右）的加细。
@@ -65,6 +75,7 @@ REASON_EN = {
     "过暗": "too-dark",
     "偏暗": "dim",
     "过曝": "overexposed",
+    "高光溢出": "highlight-clipped",
     "无细节": "no-detail",
     "低对比": "low-contrast",
 }
@@ -125,20 +136,42 @@ def _edges(length: int, parts: int) -> list[int]:
 
 
 def _tile_metrics(tile_bgr: np.ndarray) -> dict[str, float]:
-    """单块指标：blur 用 BGR 三通道 Laplacian 方差，亮度类指标在 LAB 的 L 通道上算。"""
+    """单块指标：blur 用 BGR 三通道 Laplacian 方差，亮度类指标在 LAB 的 L 通道上算。
+
+    过曝看两个「高光溢出」指标（主判据）：
+
+    - `highlight_ratio`：L ≥ 245（硬溢出）的像素占比；
+    - `highlight_flat_ratio`：L ≥ 225 且 3×3 邻域局部标准差 < 6（溢出且失去纹理，
+      即「死白区」）的像素占比 —— 它把「亮但还有纹理」与「亮成一片白」区分开，
+      代价是白墙/白灯箱这类**天然就没纹理的亮区**也会被算进来（口径选择，见标定报告 §11.6）。
+
+    局部标准差用 boxFilter 算 E[x²]−E[x]²（3×3 均匀邻域），比逐像素滑窗快几个数量级。
+    """
     lab = cv2.cvtColor(tile_bgr, cv2.COLOR_BGR2LAB)
     lum = lab[:, :, 0].astype(np.float64)
+    lum32 = lum.astype(np.float32)
+    mean32 = cv2.boxFilter(lum32, -1, (3, 3), normalize=True, borderType=cv2.BORDER_REFLECT_101)
+    sq32 = cv2.boxFilter(lum32 * lum32, -1, (3, 3), normalize=True, borderType=cv2.BORDER_REFLECT_101)
+    local_std = np.sqrt(np.maximum(sq32 - mean32 * mean32, 0.0))
+    flat = (lum >= FLAT_PX) & (local_std < FLAT_STD_MAX)
     return {
         "blur": round(float(cv2.Laplacian(tile_bgr, cv2.CV_64F).var()), 1),
         "mean_lum": round(float(lum.mean()), 1),
         "contrast": round(float(lum.std()), 1),
         "under_ratio": round(float((lum < UNDER_PX).mean()), 3),
         "over_ratio": round(float((lum > OVER_PX).mean()), 3),
+        "highlight_ratio": round(float((lum >= HIGHLIGHT_PX).mean()), 3),
+        "highlight_flat_ratio": round(float(flat.mean()), 3),
     }
 
 
 def _verdict(metrics: dict[str, float], th: dict[str, float]) -> tuple[str, list[str]]:
-    """指标 → (状态, 中文原因)。原因取自 PH-001(模糊) / PH-002(明暗) / PH-003(无细节)。"""
+    """指标 → (状态, 中文原因)。原因取自 PH-001(模糊) / PH-002(明暗) / PH-003(无细节)。
+
+    过曝以**高光溢出**为主判据（`highlight_ratio` / `highlight_flat_ratio`），
+    `mean_lum` 与 `over_ratio` 保留为辅助判据（暗底图的过曝推不到 `bright_fail`，
+    实测见 docs/output/阈值标定报告.md §过曝判据改造）。
+    """
     status, reasons = "ok", []
     if metrics["blur"] < th["blur_fail"]:
         status, _ = _worse(status, "fail"), reasons.append("模糊")
@@ -148,8 +181,18 @@ def _verdict(metrics: dict[str, float], th: dict[str, float]) -> tuple[str, list
         status, _ = _worse(status, "fail"), reasons.append("过暗")
     elif metrics["mean_lum"] < th["dark_warn"]:
         status, _ = _worse(status, "warn"), reasons.append("偏暗")
-    if metrics["mean_lum"] > th["bright_fail"] or metrics["over_ratio"] > th["over_ratio_fail"]:
+    if (
+        metrics["highlight_ratio"] > th["highlight_fail"]
+        or metrics["highlight_flat_ratio"] > th["highlight_flat_fail"]
+        or metrics["mean_lum"] > th["bright_fail"]
+        or metrics["over_ratio"] > th["over_ratio_fail"]
+    ):
         status, _ = _worse(status, "fail"), reasons.append("过曝")
+    elif (
+        metrics["highlight_ratio"] > th["highlight_warn"]
+        or metrics["highlight_flat_ratio"] > th["highlight_flat_warn"]
+    ):
+        status, _ = _worse(status, "warn"), reasons.append("高光溢出")
     if metrics["contrast"] < th["contrast_fail"]:
         status, _ = _worse(status, "fail"), reasons.append("无细节")
     elif metrics["contrast"] < th["contrast_warn"]:
