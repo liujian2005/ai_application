@@ -1,0 +1,14 @@
+# 运行依赖（本机已验证可用的版本）
+# 安装：python -m pip install -r requirements.txt
+fastapi>=0.115.0
+uvicorn>=0.30.0
+pydantic>=2.9.0
+PyYAML>=6.0
+numpy>=2.0
+opencv-python>=4.10.0
+Pillow>=10.0
+requests>=2.32.0
+python-dotenv>=1.0.0
+
+# 测试（可选，仅开发需要）
+pytest>=8.3.0

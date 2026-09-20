@@ -1,0 +1,13 @@
+# 换行统一：仓库内一律 LF，且检出时不转换。
+# 理由：Windows 上默认会把文本转成 CRLF，而 CRLF 会让 .sh 脚本的 shebang 带上 \r，
+# 直接导致 `bash scripts/*.sh` 报 "bad interpreter"；Python/Markdown 也会产生整文件 diff。
+* text=auto eol=lf
+
+# 二进制：不做任何转换
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.pdf binary

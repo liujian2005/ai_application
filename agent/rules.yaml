@@ -1,0 +1,526 @@
+# 规则库 · 服装门店陈列检查助手
+# 契约与校验规则见 docs/prd/00-foundation/数据模型与规则库Schema.md
+# 只允许改本文件来调整标准；严重度由本文件决定，模型无权修改。
+meta:
+  rules_version: "1.1.0"
+  updated: "2026-09-20"
+  # 必需机位：本批次缺少其中任一机位 → 整店结论为“无法判断（材料不全）”（见 README §3 与 真实链路验证.md §4）
+  required_cameras: [橱窗模特, 挂装正面, 叠装中岛, 鞋包配件, 通道与消防]
+  brand_params:
+    stack_min_items: 3            # 每堆叠装下限
+    stack_max_items: 6            # 每堆叠装上限
+    hanger_gap_cm: [3, 5]         # 侧挂间距参考值（仅用于整改文案，照片无标尺不做绝对值判定）
+    empty_hang_ratio_max: 0.30    # 空挂比例上限
+    color_sequence: "由浅至深"     # 色序默认值：**行业惯例**（由浅至深），品牌可覆盖；显式置空 → HG-005 输出“无法判断”
+    hang_vertical_max_deg: 8.0    # 衣物自然垂直的最大偏角
+    spacing_cv_max: 0.35          # 挂装间距变异系数上限
+    shoes_spacing_cv_max: 0.30    # 鞋包等距变异系数上限
+    tilt_deg_max: 2.0             # 层板/挂杆倾斜角上限
+    alignment_residual_max: 0.06  # 前沿对齐残差（占区域宽度比例）
+    price_tag_group_rule: "同一层板或同一挂杆为一组"
+    hanging_gap_min_px: 40        # 每个衣架所需最小像素
+
+rules:
+  # ─────────── 照片有效性（gate：只产生“无法判断”，不产生 findings） ───────────
+  - id: PH-001
+    category: 照片有效性
+    title: 照片模糊
+    statement: 照片模糊时，相关项必须输出“无法判断”，不能推测整店情况
+    source: 项目要求.md#陈列检查规则·照片有效性
+    severity: 低
+    method: quality_gate
+    cameras: []
+    applicable: { min_quality: fail, min_px_per_item: 0, brand_params: [] }
+    threshold: { blur_fail: 60.0, blur_warn: 140.0 }
+    on_low_confidence: cannot_judge
+    requires_human: false
+    remediation: "请在光线充足处重拍，拍摄时双手持稳或靠墙固定，对焦后停留 1 秒再按下快门"
+    configurable: false
+    notes: "gate 规则：仅阻断其他检查项，不单独计入问题清单"
+
+  - id: PH-002
+    category: 照片有效性
+    title: 照片过暗或过曝
+    statement: 照片过暗、局部未入镜时，相关项必须输出“无法判断”
+    source: 项目要求.md#陈列检查规则·照片有效性
+    severity: 低
+    method: quality_gate
+    cameras: []
+    applicable: { min_quality: fail, min_px_per_item: 0, brand_params: [] }
+    threshold: { dark_fail: 45.0, dark_warn: 70.0, bright_fail: 225.0, under_ratio_fail: 0.5, over_ratio_fail: 0.4 }
+    on_low_confidence: cannot_judge
+    requires_human: false
+    remediation: "请开启店内照明后重拍，避免逆光与灯光直射镜头"
+    configurable: false
+    notes: "gate 规则"
+
+  - id: PH-003
+    category: 照片有效性
+    title: 画面遮挡或缺乏细节
+    statement: 有遮挡时，相关项必须输出“无法判断”
+    source: 项目要求.md#陈列检查规则·照片有效性
+    severity: 低
+    method: quality_gate
+    cameras: []
+    applicable: { min_quality: fail, min_px_per_item: 0, brand_params: [] }
+    threshold: { contrast_fail: 15.0, contrast_warn: 25.0 }
+    on_low_confidence: cannot_judge
+    requires_human: false
+    remediation: "请移开遮挡物后重拍，确保被检查的陈列区域完整入镜"
+    configurable: false
+    notes: "gate 规则"
+
+  - id: PH-004
+    category: 照片有效性
+    title: 缺少机位或局部未入镜
+    statement: 局部未入镜时，相关项必须输出“无法判断”，不能推测整店情况
+    source: 项目要求.md#陈列检查规则·照片有效性
+    severity: 低
+    method: quality_gate
+    cameras: []
+    applicable: { min_quality: fail, min_px_per_item: 0, brand_params: [] }
+    threshold: {}
+    on_low_confidence: cannot_judge
+    requires_human: false
+    remediation: "请按拍摄引导补齐缺失机位的照片（见机位清单）"
+    configurable: false
+    notes: "gate 规则：机位缺失时触发"
+
+  # ─────────────────────────────── 挂装 ───────────────────────────────
+  - id: HG-001
+    category: 挂装
+    title: 同组衣架方向一致
+    statement: 同组衣架方向、材质和颜色一致
+    source: 项目要求.md#陈列检查规则·挂装
+    severity: 低
+    method: vlm_local
+    cameras: [挂装近景, 挂装正面]
+    applicable: { min_quality: ok, min_px_per_item: 60, brand_params: [hanging_gap_min_px] }
+    threshold: { consistency: 0.9 }
+    on_low_confidence: suspect
+    requires_human: false
+    remediation: "将本组衣架统一为同一朝向（挂钩开口朝内），参照标准图示"
+    configurable: false
+    notes: "广角照片中挂钩常不足 60px，命中率低时会大量转补拍，属预期行为"
+
+  - id: HG-002
+    category: 挂装
+    title: 同组衣架材质、颜色一致
+    statement: 同组衣架方向、材质和颜色一致
+    source: 项目要求.md#陈列检查规则·挂装
+    severity: 低
+    method: vlm_local
+    cameras: [挂装近景, 挂装正面]
+    applicable: { min_quality: ok, min_px_per_item: 60, brand_params: [] }
+    threshold: { consistency: 0.9 }
+    on_low_confidence: suspect
+    requires_human: false
+    remediation: "更换为同材质同色衣架（本区域应全为木质/全为黑色塑料）"
+    configurable: false
+    notes: ""
+
+  - id: HG-003
+    category: 挂装
+    title: 挂装间距均匀
+    statement: 同组衣架间距均匀
+    source: 项目要求.md#陈列检查规则·挂装
+    severity: 低
+    method: cv_geometry
+    cameras: [挂装正面, 侧挂区]
+    applicable: { min_quality: ok, min_px_per_item: 40, brand_params: [spacing_cv_max, hanging_gap_min_px] }
+    threshold: { cv_max: 0.35, min_samples: 4 }
+    on_low_confidence: suspect
+    requires_human: false
+    remediation: "按每米约 12–14 件（秋冬 10–12 件）重新分布衣架，参考间距 3–5cm，保证视觉等距"
+    configurable: true
+    notes: "只判均匀性；CM 级绝对间距在任何单张照片上都无法判断（T2）"
+
+  - id: HG-004
+    category: 挂装
+    title: 衣物自然垂直
+    statement: 衣物自然垂直
+    source: 项目要求.md#陈列检查规则·挂装
+    severity: 低
+    method: cv_geometry
+    cameras: [挂装正面, 侧挂区]
+    applicable: { min_quality: ok, min_px_per_item: 30, brand_params: [hang_vertical_max_deg] }
+    threshold: { max_angle_deg: 8.0, max_outlier_ratio: 0.25 }
+    on_low_confidence: suspect
+    requires_human: false
+    remediation: "将被夹住/挂歪的衣物取下重新挂正，整理袖口与下摆"
+    configurable: true
+    notes: ""
+
+  - id: HG-005
+    category: 挂装
+    title: 按品类与连续色序分组
+    statement: 按品类与连续色序分组
+    source: 项目要求.md#陈列检查规则·挂装
+    severity: 低
+    method: cv_color
+    cameras: [侧挂区, 挂装正面]
+    applicable: { min_quality: ok, min_px_per_item: 40, brand_params: [color_sequence] }
+    threshold: { min_items: 5 }
+    on_low_confidence: cannot_judge
+    requires_human: false
+    remediation: "按“{color_sequence}”重新排列本组商品，同品类集中陈列"
+    configurable: true
+    notes: "默认按“由浅至深”（行业惯例）判定，品牌可通过 brand_params.color_sequence 覆盖；若显式置空则输出“无法判断”"
+
+  - id: HG-006
+    category: 挂装
+    title: 不得大面积空挂
+    statement: 不得大面积空挂
+    source: 项目要求.md#陈列检查规则·挂装
+    severity: 中
+    method: cv_geometry
+    cameras: [挂装正面, 侧挂区]
+    applicable: { min_quality: warn, min_px_per_item: 20, brand_params: [empty_hang_ratio_max] }
+    threshold: { empty_ratio_max: 0.30, min_rod_px: 200 }
+    on_low_confidence: suspect
+    requires_human: false
+    remediation: "补充货品或收紧本组陈列，空挂比例控制在 30% 以内；如为断码请在牌面标注"
+    configurable: true
+    notes: ""
+
+  # ─────────────────────────────── 叠装 ───────────────────────────────
+  - id: DP-001
+    category: 叠装
+    title: 每堆叠装 3–6 件
+    statement: 每堆 3–6 件、最多 6 件
+    source: 项目要求.md#陈列检查规则·叠装
+    severity: 中
+    method: vlm_local
+    cameras: [叠装中岛, 全景]
+    applicable: { min_quality: ok, min_px_per_item: 80, brand_params: [stack_min_items, stack_max_items] }
+    threshold: { min_items: 3, max_items: 6 }
+    observation: count
+    on_low_confidence: suspect
+    requires_human: false
+    remediation: "将该堆调整至 3–6 件（当前超出/不足），保持同一叠为同一款同色"
+    configurable: true
+    notes: "深色、相互叠压或带包装的堆无法稳定计数 → 置信度不足转疑似。模型只报件数（observation=count），hit 与 issue 由引擎按 threshold 计算；件数以 3 种裁剪的中位数为准，极差 >1 或落在阈值 ±1 内转疑似（docs/output/真实链路验证.md §4.4）"
+
+  - id: DP-002
+    category: 叠装
+    title: 折叠宽度与前沿对齐
+    statement: 同堆折叠宽度与前沿对齐
+    source: 项目要求.md#陈列检查规则·叠装
+    severity: 低
+    method: cv_geometry
+    cameras: [叠装中岛, 全景]
+    applicable: { min_quality: ok, min_px_per_item: 30, brand_params: [alignment_residual_max] }
+    threshold: { residual_max: 0.06 }
+    on_low_confidence: suspect
+    requires_human: false
+    remediation: "以层板前沿为基准重新折叠，保证每层前缘与两侧边线对齐"
+    configurable: true
+    notes: ""
+
+  - id: DP-003
+    category: 叠装
+    title: 堆放平稳
+    statement: 堆放平稳
+    source: 项目要求.md#陈列检查规则·叠装
+    severity: 中
+    method: vlm_local
+    cameras: [叠装中岛, 全景]
+    applicable: { min_quality: ok, min_px_per_item: 60, brand_params: [] }
+    threshold: { max_lean_deg: 10.0 }
+    on_low_confidence: suspect
+    requires_human: false
+    remediation: "重新码放，底部加垫或减少件数，消除倾斜与悬空"
+    configurable: false
+    notes: ""
+
+  - id: DP-004
+    category: 叠装
+    title: 商品不得悬出层板
+    statement: 商品不得悬出层板
+    source: 项目要求.md#陈列检查规则·叠装
+    severity: 高
+    method: vlm_semantic
+    cameras: [叠装中岛, 全景, 通道与消防]
+    applicable: { min_quality: warn, min_px_per_item: 40, brand_params: [] }
+    threshold: {}
+    on_low_confidence: suspect
+    requires_human: true
+    remediation: "立即将悬出层板的商品归位，确保商品整体落在层板范围内；暂放商品请移至后场"
+    configurable: false
+    notes: "只判“商品不得悬出层板”；“商品不得落地”由 CS-006 独管，同一现象不得被两条规则重复计（grill-决策记录.md D3-A）。高危项：只报警，必须人工确认"
+
+  # ─────────────────────────────── 模特 ───────────────────────────────
+  - id: MD-001
+    category: 模特
+    title: 上下装完整
+    statement: 上下装完整
+    source: 项目要求.md#陈列检查规则·模特
+    severity: 中
+    method: vlm_semantic
+    cameras: [橱窗模特, 全景]
+    applicable: { min_quality: warn, min_px_per_item: 80, brand_params: [] }
+    threshold: {}
+    on_low_confidence: suspect
+    requires_human: false
+    remediation: "补齐模特缺失的上下装，保持与主推搭配一致"
+    configurable: false
+    notes: ""
+
+  - id: MD-002
+    category: 模特
+    title: 露脚时鞋应成双
+    statement: 露脚时鞋应成双
+    source: 项目要求.md#陈列检查规则·模特
+    severity: 中
+    method: vlm_local
+    cameras: [橱窗模特, 全景]
+    applicable: { min_quality: ok, min_px_per_item: 60, brand_params: [] }
+    threshold: { pair_iou: 0.2 }
+    on_low_confidence: suspect
+    requires_human: false
+    remediation: "为模特补上成双的鞋；被遮挡时请从正面补拍"
+    configurable: false
+    notes: "与 SH-001 共用成对判定逻辑（模特穿着的鞋与货架鞋区分）"
+
+  - id: MD-003
+    category: 模特
+    title: 衣物平整、吊牌不外露
+    statement: 衣物平整、吊牌不外露
+    source: 项目要求.md#陈列检查规则·模特
+    severity: 低
+    method: vlm_local
+    cameras: [橱窗模特, 挂装近景]
+    applicable: { min_quality: ok, min_px_per_item: 90, brand_params: [] }
+    threshold: { min_tag_px: 24 }
+    on_low_confidence: suspect
+    requires_human: false
+    remediation: "整理衣物褶皱，将吊牌收入衣物内侧"
+    configurable: false
+    notes: "吊牌不外露归为视觉项（同级项目 store-display-checker 实测口径为 low）；题目里“中”指影响可售性或整洁，吊牌外露仅影响观感 → 降为低。小目标 + 遮挡双重短板，默认低置信 → 疑似"
+
+  - id: MD-004
+    category: 模特
+    title: 模特与底座稳固
+    statement: 模特与底座稳固
+    source: 项目要求.md#陈列检查规则·模特
+    severity: 高
+    method: human
+    cameras: []
+    applicable: { min_quality: warn, min_px_per_item: 0, brand_params: [] }
+    threshold: {}
+    on_low_confidence: human
+    requires_human: true
+    remediation: "现场检查模特底座与支撑杆是否松动，必要时加固或更换"
+    configurable: false
+    notes: "照片无法判断稳固性（T2）：恒输出“需人工/现场确认”，这是产品边界的示范项"
+
+  # ────────────────────────────── 鞋包配件 ──────────────────────────────
+  - id: SH-001
+    category: 鞋包配件
+    title: 鞋应成双
+    statement: 鞋应成双、方向一致
+    source: 项目要求.md#陈列检查规则·鞋包配件
+    severity: 中
+    method: vlm_local
+    cameras: [鞋包配件, 全景]
+    applicable: { min_quality: ok, min_px_per_item: 60, brand_params: [] }
+    threshold: { pair_iou: 0.2 }
+    on_low_confidence: suspect
+    requires_human: false
+    remediation: "补齐同款同码的另一只鞋；若为单只陈列道具请忽略本项并说明"
+    configurable: false
+    notes: "实测存在“单只靴作陈列道具”的真实做法 → 命中时若判定为陈列道具，严重度降为低并在问题描述中标注"
+
+  - id: SH-002
+    category: 鞋包配件
+    title: 鞋方向一致
+    statement: 鞋应成双、方向一致
+    source: 项目要求.md#陈列检查规则·鞋包配件
+    severity: 低
+    method: vlm_local
+    cameras: [鞋包配件]
+    applicable: { min_quality: ok, min_px_per_item: 60, brand_params: [] }
+    threshold: {}
+    on_low_confidence: suspect
+    requires_human: false
+    remediation: "统一鞋头朝向（通常朝向顾客动线），成双并拢陈列"
+    configurable: false
+    notes: ""
+
+  - id: SH-003
+    category: 鞋包配件
+    title: 商品等距对齐
+    statement: 商品等距对齐
+    source: 项目要求.md#陈列检查规则·鞋包配件
+    severity: 低
+    method: cv_geometry
+    cameras: [鞋包配件]
+    applicable: { min_quality: ok, min_px_per_item: 50, brand_params: [shoes_spacing_cv_max] }
+    threshold: { cv_max: 0.30, min_samples: 3 }
+    on_low_confidence: suspect
+    requires_human: false
+    remediation: "以层板格位为基准等距摆放，左右留白一致"
+    configurable: true
+    notes: ""
+
+  - id: SH-004
+    category: 鞋包配件
+    title: 不得悬出层板或遮挡价签
+    statement: 不得悬出层板或遮挡价签
+    source: 项目要求.md#陈列检查规则·鞋包配件
+    severity: 中
+    method: vlm_semantic
+    cameras: [鞋包配件, 价签近景]
+    applicable: { min_quality: warn, min_px_per_item: 50, brand_params: [] }
+    threshold: {}
+    on_low_confidence: suspect
+    requires_human: false
+    remediation: "将商品整体内移，露出价签并确保不超出层板前缘"
+    configurable: false
+    notes: ""
+
+  # ─────────────────────────────── 价签 ───────────────────────────────
+  - id: PT-001
+    category: 价签
+    title: 每个陈列组应有价签
+    statement: 每个陈列组有价签
+    source: 项目要求.md#陈列检查规则·价签
+    severity: 中
+    method: vlm_semantic
+    cameras: [价签近景]
+    applicable: { min_quality: warn, min_px_per_item: 25, brand_params: [price_tag_group_rule] }
+    threshold: {}
+    on_low_confidence: suspect
+    requires_human: false
+    remediation: "为缺失价签的陈列组补打价签；若为同款多件，至少保证每组一个价签"
+    configurable: true
+    notes: "只判【价签近景】：广角机位里价签仅十几像素、客观不可读，勉强判定会重蹈同级项目 50% 精确率的覆辙（grill-决策记录.md D3-B）；广角批次走 T1“缺少【价签近景】机位”→ 补拍。“组”的定义取自品牌参数；无参数时按“同一层板或同一挂杆为一组”并在问题描述中写明口径"
+
+  - id: PT-002
+    category: 价签
+    title: 价签直立、正向、无遮挡
+    statement: 价签直立、正向、无遮挡
+    source: 项目要求.md#陈列检查规则·价签
+    severity: 中
+    method: vlm_local
+    cameras: [价签近景, 挂装近景]
+    applicable: { min_quality: ok, min_px_per_item: 40, brand_params: [] }
+    threshold: { max_rotate_deg: 15.0 }
+    on_low_confidence: suspect
+    requires_human: false
+    remediation: "将价签扶正、正面朝向顾客，移开遮挡物"
+    configurable: false
+    notes: "只判【价签近景】【挂装近景】：广角机位（挂装正面/叠装中岛）里价签仅十几像素、客观不可读（grill-决策记录.md D3-B）；那些机位走 T1“缺少机位”→ 补拍"
+
+  - id: PT-003
+    category: 价签
+    title: 价签文字可读性
+    statement: 看清文字时判断内容；看不清文字时仅能判断“内容无法判断”
+    source: 项目要求.md#陈列检查规则·价签
+    severity: 低
+    method: vlm_local
+    cameras: [价签近景]
+    applicable: { min_quality: ok, min_px_per_item: 120, brand_params: [] }
+    threshold: { min_char_px: 12 }
+    on_low_confidence: cannot_judge
+    requires_human: false
+    remediation: "以 0.3–0.5m 距离、正对价签补拍近照，确保文字占画面 1/6 以上"
+    configurable: false
+    notes: "只判【价签近景】：广角照里价签仅十几像素、客观不可读（grill-决策记录.md D3-B）。读不清时不得判为不合规：输出无法判断且 reason 必须含“内容无法判断”"
+
+  # ────────────────────────────── 清洁与安全 ──────────────────────────────
+  - id: CS-001
+    category: 清洁与安全
+    title: 无垃圾、污渍
+    statement: 无垃圾、污渍
+    source: 项目要求.md#陈列检查规则·清洁与安全
+    severity: 中
+    method: vlm_semantic
+    cameras: [全景, 通道与消防, 叠装中岛]
+    applicable: { min_quality: warn, min_px_per_item: 20, brand_params: [] }
+    threshold: {}
+    on_low_confidence: suspect
+    requires_human: false
+    remediation: "立即清理可见垃圾与污渍（地面、层板、模特底座周边）"
+    configurable: false
+    notes: ""
+
+  - id: CS-002
+    category: 清洁与安全
+    title: 无纸箱、补货袋等杂物
+    statement: 无纸箱、补货袋等杂物
+    source: 项目要求.md#陈列检查规则·清洁与安全
+    severity: 中
+    method: vlm_semantic
+    cameras: [全景, 通道与消防, 叠装中岛]
+    applicable: { min_quality: warn, min_px_per_item: 20, brand_params: [] }
+    threshold: {}
+    on_low_confidence: suspect
+    requires_human: false
+    remediation: "将纸箱、补货袋移至后场；若位于顾客动线可见范围必须当班清理"
+    configurable: false
+    notes: "货架底层/后场的商品包装箱可能属正常存放 → 问题描述中标注“若位于顾客动线则需清理”"
+
+  - id: CS-003
+    category: 清洁与安全
+    title: 通道、疏散区域、消防设备不得被占用
+    statement: 通道、疏散区域和消防设备不得被占用
+    source: 项目要求.md#陈列检查规则·清洁与安全
+    severity: 高
+    method: vlm_semantic
+    cameras: [通道与消防]
+    applicable: { min_quality: warn, min_px_per_item: 30, brand_params: [] }
+    threshold: {}
+    on_low_confidence: suspect
+    requires_human: true
+    remediation: "立即清除通道/疏散区域/消防设备前的占用物，保持疏散走道净宽不小于 1.10m"
+    configurable: false
+    notes: "高危项：只输出“疑似…请人工核实”。无该机位照片时必须输出无法判断（T2），不得用其他机位推测"
+
+  - id: CS-004
+    category: 清洁与安全
+    title: 货架、层板、挂杆不得倾斜
+    statement: 货架、层板、挂杆不得松脱或倾斜
+    source: 项目要求.md#陈列检查规则·清洁与安全
+    severity: 高
+    method: cv_geometry
+    cameras: [全景, 挂装正面, 叠装中岛, 鞋包配件]
+    applicable: { min_quality: warn, min_px_per_item: 20, brand_params: [tilt_deg_max] }
+    threshold: { max_deg: 2.0, min_line_len_ratio: 0.25 }
+    on_low_confidence: suspect
+    requires_human: true
+    remediation: "立即停止使用该货架/层板并报修，恢复水平后再上货"
+    configurable: true
+    notes: "只判“倾斜”（几何）；“松脱”见 CS-005"
+
+  - id: CS-005
+    category: 清洁与安全
+    title: 货架、层板、挂杆不得松脱
+    statement: 货架、层板、挂杆不得松脱或倾斜
+    source: 项目要求.md#陈列检查规则·清洁与安全
+    severity: 高
+    method: human
+    cameras: []
+    applicable: { min_quality: warn, min_px_per_item: 0, brand_params: [] }
+    threshold: {}
+    on_low_confidence: human
+    requires_human: true
+    remediation: "现场按压/晃动检查层板与挂杆固定件，松脱立即报修"
+    configurable: false
+    notes: "结构松脱无法从照片判断（T2），恒输出“需人工/现场确认”"
+
+  - id: CS-006
+    category: 清洁与安全
+    title: 商品不得落地
+    statement: 商品不得落地
+    source: 项目要求.md#陈列检查规则·清洁与安全 + 严重度定义
+    severity: 高
+    method: vlm_semantic
+    cameras: [全景, 通道与消防, 叠装中岛]
+    applicable: { min_quality: warn, min_px_per_item: 30, brand_params: [] }
+    threshold: {}
+    on_low_confidence: suspect
+    requires_human: true
+    remediation: "立即将落地商品归位；如为顾客暂放或补货暂放，请在整改说明中注明"
+    configurable: false
+    notes: "只判“商品不得落地”，不含“悬出层板”（由 DP-004 独管，避免同一现象重复计，见 grill-决策记录.md D3-A）。高危项：只报警，必须人工确认"

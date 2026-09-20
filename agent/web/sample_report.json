@@ -1,0 +1,2614 @@
+{
+  "inspection_id": "insp_20260919_153000_ab12",
+  "store_id": "SH-0123",
+  "store_name": "上海南京西路店",
+  "submitted_at": "2026-09-19T15:30:00+08:00",
+  "provider": "mock",
+  "model": null,
+  "rules_version": "1.0.0",
+  "engine_version": "0.1.0",
+  "result": "不合规",
+  "result_reason": "发现 1 项高严重度问题、3 项中严重度问题、2 项低严重度问题；另有 5 项疑似待督导确认、5 项无法判断。",
+  "evidence_sufficiency": 0.44,
+  "summary": {
+    "high": 1,
+    "medium": 3,
+    "low": 2,
+    "suspects": 5,
+    "cannot_judge": 5,
+    "judged_rules": 11,
+    "total_rules": 31
+  },
+  "photos": [
+    {
+      "id": "p1",
+      "filename": "store1.jpg",
+      "camera": "挂装正面",
+      "size": [
+        1600,
+        1068
+      ],
+      "duplicate_of": null,
+      "quality": {
+        "status": "warn",
+        "ok": 11,
+        "warn": 9,
+        "fail": 4,
+        "tiles": [
+          {
+            "region": "上左",
+            "key": "r0c0",
+            "bbox": [
+              0,
+              0,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 22.5,
+            "mean_lum": 157.1,
+            "contrast": 41.5,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上中左",
+            "key": "r0c1",
+            "bbox": [
+              267,
+              0,
+              266,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 21.4,
+            "mean_lum": 112,
+            "contrast": 41.9,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上中",
+            "key": "r0c2",
+            "bbox": [
+              533,
+              0,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 24.8,
+            "mean_lum": 139.3,
+            "contrast": 44.2,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上中右",
+            "key": "r0c3",
+            "bbox": [
+              800,
+              0,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 20.8,
+            "mean_lum": 151.2,
+            "contrast": 36.5,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上右",
+            "key": "r0c4",
+            "bbox": [
+              1067,
+              0,
+              266,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 20.8,
+            "mean_lum": 150,
+            "contrast": 39.5,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上最右",
+            "key": "r0c5",
+            "bbox": [
+              1333,
+              0,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 23.7,
+            "mean_lum": 146.8,
+            "contrast": 40.2,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上左",
+            "key": "r1c0",
+            "bbox": [
+              0,
+              267,
+              267,
+              267
+            ],
+            "status": "warn",
+            "reasons": [
+              "偏暗"
+            ],
+            "blur": 15.4,
+            "mean_lum": 59.2,
+            "contrast": 18.9,
+            "under_ratio": 0.3,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上中左",
+            "key": "r1c1",
+            "bbox": [
+              267,
+              267,
+              266,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 25.6,
+            "mean_lum": 125.7,
+            "contrast": 34.7,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上中",
+            "key": "r1c2",
+            "bbox": [
+              533,
+              267,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 25.8,
+            "mean_lum": 127.1,
+            "contrast": 34.6,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上中右",
+            "key": "r1c3",
+            "bbox": [
+              800,
+              267,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 21.2,
+            "mean_lum": 122.5,
+            "contrast": 33.2,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上右",
+            "key": "r1c4",
+            "bbox": [
+              1067,
+              267,
+              266,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 18.8,
+            "mean_lum": 151,
+            "contrast": 37.9,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上最右",
+            "key": "r1c5",
+            "bbox": [
+              1333,
+              267,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 23.4,
+            "mean_lum": 164.5,
+            "contrast": 40,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下左",
+            "key": "r2c0",
+            "bbox": [
+              0,
+              534,
+              267,
+              267
+            ],
+            "status": "warn",
+            "reasons": [
+              "低对比"
+            ],
+            "blur": 10.9,
+            "mean_lum": 67.7,
+            "contrast": 27.8,
+            "under_ratio": 0.3,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下中左",
+            "key": "r2c1",
+            "bbox": [
+              267,
+              534,
+              266,
+              267
+            ],
+            "status": "warn",
+            "reasons": [
+              "略糊"
+            ],
+            "blur": 15.5,
+            "mean_lum": 49.5,
+            "contrast": 20.3,
+            "under_ratio": 0.3,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下中",
+            "key": "r2c2",
+            "bbox": [
+              533,
+              534,
+              267,
+              267
+            ],
+            "status": "warn",
+            "reasons": [
+              "低对比"
+            ],
+            "blur": 13.4,
+            "mean_lum": 86.6,
+            "contrast": 26,
+            "under_ratio": 0.4,
+            "over_ratio": 0.1
+          },
+          {
+            "region": "中下中右",
+            "key": "r2c3",
+            "bbox": [
+              800,
+              534,
+              267,
+              267
+            ],
+            "status": "warn",
+            "reasons": [
+              "略糊"
+            ],
+            "blur": 11.5,
+            "mean_lum": 88.8,
+            "contrast": 27.6,
+            "under_ratio": 0.5,
+            "over_ratio": 0.1
+          },
+          {
+            "region": "中下右",
+            "key": "r2c4",
+            "bbox": [
+              1067,
+              534,
+              266,
+              267
+            ],
+            "status": "warn",
+            "reasons": [
+              "略糊"
+            ],
+            "blur": 14.2,
+            "mean_lum": 56.5,
+            "contrast": 20.1,
+            "under_ratio": 0.4,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下最右",
+            "key": "r2c5",
+            "bbox": [
+              1333,
+              534,
+              267,
+              267
+            ],
+            "status": "warn",
+            "reasons": [
+              "低对比"
+            ],
+            "blur": 13.5,
+            "mean_lum": 63,
+            "contrast": 22,
+            "under_ratio": 0.4,
+            "over_ratio": 0.1
+          },
+          {
+            "region": "下左",
+            "key": "r3c0",
+            "bbox": [
+              0,
+              801,
+              267,
+              267
+            ],
+            "status": "fail",
+            "reasons": [
+              "无细节"
+            ],
+            "blur": 6.4,
+            "mean_lum": 44.2,
+            "contrast": 9.8,
+            "under_ratio": 0.6,
+            "over_ratio": 0
+          },
+          {
+            "region": "下中左",
+            "key": "r3c1",
+            "bbox": [
+              267,
+              801,
+              266,
+              267
+            ],
+            "status": "fail",
+            "reasons": [
+              "无细节"
+            ],
+            "blur": 6.9,
+            "mean_lum": 36.9,
+            "contrast": 14.1,
+            "under_ratio": 0.7,
+            "over_ratio": 0
+          },
+          {
+            "region": "下中",
+            "key": "r3c2",
+            "bbox": [
+              533,
+              801,
+              267,
+              267
+            ],
+            "status": "fail",
+            "reasons": [
+              "过暗"
+            ],
+            "blur": 8.6,
+            "mean_lum": 33.1,
+            "contrast": 9.6,
+            "under_ratio": 0.6,
+            "over_ratio": 0
+          },
+          {
+            "region": "下中右",
+            "key": "r3c3",
+            "bbox": [
+              800,
+              801,
+              267,
+              267
+            ],
+            "status": "fail",
+            "reasons": [
+              "无细节"
+            ],
+            "blur": 5.3,
+            "mean_lum": 35.7,
+            "contrast": 8.7,
+            "under_ratio": 0.7,
+            "over_ratio": 0
+          },
+          {
+            "region": "下右",
+            "key": "r3c4",
+            "bbox": [
+              1067,
+              801,
+              266,
+              267
+            ],
+            "status": "warn",
+            "reasons": [
+              "略糊"
+            ],
+            "blur": 12.9,
+            "mean_lum": 51.8,
+            "contrast": 20.9,
+            "under_ratio": 0.5,
+            "over_ratio": 0.1
+          },
+          {
+            "region": "下最右",
+            "key": "r3c5",
+            "bbox": [
+              1333,
+              801,
+              267,
+              267
+            ],
+            "status": "warn",
+            "reasons": [
+              "偏暗"
+            ],
+            "blur": 11.5,
+            "mean_lum": 46.6,
+            "contrast": 18.1,
+            "under_ratio": 0.5,
+            "over_ratio": 0.1
+          }
+        ],
+        "annotated_url": "/media/insp_20260919_153000_ab12/p1_quality.jpg"
+      }
+    },
+    {
+      "id": "p2",
+      "filename": "store2.jpg",
+      "camera": "叠装中岛",
+      "size": [
+        1600,
+        1067
+      ],
+      "duplicate_of": null,
+      "quality": {
+        "status": "ok",
+        "ok": 24,
+        "warn": 0,
+        "fail": 0,
+        "tiles": [
+          {
+            "region": "上左",
+            "key": "r0c0",
+            "bbox": [
+              0,
+              0,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 18.5,
+            "mean_lum": 157.2,
+            "contrast": 37.8,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上中左",
+            "key": "r0c1",
+            "bbox": [
+              267,
+              0,
+              266,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 22.4,
+            "mean_lum": 120.5,
+            "contrast": 35.9,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上中",
+            "key": "r0c2",
+            "bbox": [
+              533,
+              0,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 20,
+            "mean_lum": 143.5,
+            "contrast": 37.6,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上中右",
+            "key": "r0c3",
+            "bbox": [
+              800,
+              0,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 25.4,
+            "mean_lum": 137.2,
+            "contrast": 32.6,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上右",
+            "key": "r0c4",
+            "bbox": [
+              1067,
+              0,
+              266,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 23.2,
+            "mean_lum": 150.4,
+            "contrast": 35.7,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上最右",
+            "key": "r0c5",
+            "bbox": [
+              1333,
+              0,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 22.9,
+            "mean_lum": 123.5,
+            "contrast": 33.8,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上左",
+            "key": "r1c0",
+            "bbox": [
+              0,
+              267,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 20.6,
+            "mean_lum": 137.4,
+            "contrast": 33.2,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上中左",
+            "key": "r1c1",
+            "bbox": [
+              267,
+              267,
+              266,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 18.4,
+            "mean_lum": 129.6,
+            "contrast": 44.4,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上中",
+            "key": "r1c2",
+            "bbox": [
+              533,
+              267,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 23.2,
+            "mean_lum": 141.7,
+            "contrast": 41.1,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上中右",
+            "key": "r1c3",
+            "bbox": [
+              800,
+              267,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 20.4,
+            "mean_lum": 144.8,
+            "contrast": 33.7,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上右",
+            "key": "r1c4",
+            "bbox": [
+              1067,
+              267,
+              266,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 20.2,
+            "mean_lum": 135.7,
+            "contrast": 43.2,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上最右",
+            "key": "r1c5",
+            "bbox": [
+              1333,
+              267,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 25.4,
+            "mean_lum": 132.7,
+            "contrast": 44.5,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下左",
+            "key": "r2c0",
+            "bbox": [
+              0,
+              534,
+              267,
+              266
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 18.7,
+            "mean_lum": 111.1,
+            "contrast": 41.5,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下中左",
+            "key": "r2c1",
+            "bbox": [
+              267,
+              534,
+              266,
+              266
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 19.9,
+            "mean_lum": 149.6,
+            "contrast": 37,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下中",
+            "key": "r2c2",
+            "bbox": [
+              533,
+              534,
+              267,
+              266
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 18.2,
+            "mean_lum": 164.4,
+            "contrast": 42.5,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下中右",
+            "key": "r2c3",
+            "bbox": [
+              800,
+              534,
+              267,
+              266
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 21.8,
+            "mean_lum": 147.5,
+            "contrast": 39.2,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下右",
+            "key": "r2c4",
+            "bbox": [
+              1067,
+              534,
+              266,
+              266
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 19,
+            "mean_lum": 115.7,
+            "contrast": 33.1,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下最右",
+            "key": "r2c5",
+            "bbox": [
+              1333,
+              534,
+              267,
+              266
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 18.7,
+            "mean_lum": 127.8,
+            "contrast": 38.3,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "下左",
+            "key": "r3c0",
+            "bbox": [
+              0,
+              800,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 23.3,
+            "mean_lum": 125.3,
+            "contrast": 34.6,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "下中左",
+            "key": "r3c1",
+            "bbox": [
+              267,
+              800,
+              266,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 23.9,
+            "mean_lum": 140.6,
+            "contrast": 32.6,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "下中",
+            "key": "r3c2",
+            "bbox": [
+              533,
+              800,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 21.1,
+            "mean_lum": 162.3,
+            "contrast": 32,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "下中右",
+            "key": "r3c3",
+            "bbox": [
+              800,
+              800,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 20.9,
+            "mean_lum": 127,
+            "contrast": 45.3,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "下右",
+            "key": "r3c4",
+            "bbox": [
+              1067,
+              800,
+              266,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 22.7,
+            "mean_lum": 139.1,
+            "contrast": 42,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "下最右",
+            "key": "r3c5",
+            "bbox": [
+              1333,
+              800,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 25.1,
+            "mean_lum": 113.8,
+            "contrast": 37,
+            "under_ratio": 0,
+            "over_ratio": 0
+          }
+        ],
+        "annotated_url": "/media/insp_20260919_153000_ab12/p2_quality.jpg"
+      }
+    },
+    {
+      "id": "p3",
+      "filename": "store3.jpg",
+      "camera": "鞋包配件",
+      "size": [
+        1600,
+        1067
+      ],
+      "duplicate_of": null,
+      "quality": {
+        "status": "fail",
+        "ok": 8,
+        "warn": 7,
+        "fail": 9,
+        "tiles": [
+          {
+            "region": "上左",
+            "key": "r0c0",
+            "bbox": [
+              0,
+              0,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 20.8,
+            "mean_lum": 131.1,
+            "contrast": 44.3,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上中左",
+            "key": "r0c1",
+            "bbox": [
+              267,
+              0,
+              266,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 19.2,
+            "mean_lum": 144.5,
+            "contrast": 40.4,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上中",
+            "key": "r0c2",
+            "bbox": [
+              533,
+              0,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 23.2,
+            "mean_lum": 145.2,
+            "contrast": 32,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上中右",
+            "key": "r0c3",
+            "bbox": [
+              800,
+              0,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 25.8,
+            "mean_lum": 119.9,
+            "contrast": 35,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上右",
+            "key": "r0c4",
+            "bbox": [
+              1067,
+              0,
+              266,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 21.4,
+            "mean_lum": 143.4,
+            "contrast": 32.3,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上最右",
+            "key": "r0c5",
+            "bbox": [
+              1333,
+              0,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 24.1,
+            "mean_lum": 145.1,
+            "contrast": 39.2,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上左",
+            "key": "r1c0",
+            "bbox": [
+              0,
+              267,
+              267,
+              267
+            ],
+            "status": "warn",
+            "reasons": [
+              "偏暗"
+            ],
+            "blur": 13.4,
+            "mean_lum": 73.7,
+            "contrast": 23.9,
+            "under_ratio": 0.4,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上中左",
+            "key": "r1c1",
+            "bbox": [
+              267,
+              267,
+              266,
+              267
+            ],
+            "status": "warn",
+            "reasons": [
+              "略糊"
+            ],
+            "blur": 11.6,
+            "mean_lum": 83.9,
+            "contrast": 20.1,
+            "under_ratio": 0.3,
+            "over_ratio": 0.1
+          },
+          {
+            "region": "中上中",
+            "key": "r1c2",
+            "bbox": [
+              533,
+              267,
+              267,
+              267
+            ],
+            "status": "warn",
+            "reasons": [
+              "偏暗"
+            ],
+            "blur": 11.6,
+            "mean_lum": 86,
+            "contrast": 21.9,
+            "under_ratio": 0.5,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上中右",
+            "key": "r1c3",
+            "bbox": [
+              800,
+              267,
+              267,
+              267
+            ],
+            "status": "warn",
+            "reasons": [
+              "低对比"
+            ],
+            "blur": 11.5,
+            "mean_lum": 66.1,
+            "contrast": 21.6,
+            "under_ratio": 0.3,
+            "over_ratio": 0.1
+          },
+          {
+            "region": "中上右",
+            "key": "r1c4",
+            "bbox": [
+              1067,
+              267,
+              266,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 21.5,
+            "mean_lum": 140.7,
+            "contrast": 41.4,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上最右",
+            "key": "r1c5",
+            "bbox": [
+              1333,
+              267,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 21.5,
+            "mean_lum": 138.2,
+            "contrast": 40.7,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下左",
+            "key": "r2c0",
+            "bbox": [
+              0,
+              534,
+              267,
+              266
+            ],
+            "status": "fail",
+            "reasons": [
+              "略糊"
+            ],
+            "blur": 8.7,
+            "mean_lum": 27.6,
+            "contrast": 14.1,
+            "under_ratio": 0.6,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下中左",
+            "key": "r2c1",
+            "bbox": [
+              267,
+              534,
+              266,
+              266
+            ],
+            "status": "fail",
+            "reasons": [
+              "过暗"
+            ],
+            "blur": 9,
+            "mean_lum": 38.6,
+            "contrast": 11.2,
+            "under_ratio": 0.7,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下中",
+            "key": "r2c2",
+            "bbox": [
+              533,
+              534,
+              267,
+              266
+            ],
+            "status": "fail",
+            "reasons": [
+              "过暗"
+            ],
+            "blur": 6.8,
+            "mean_lum": 38.8,
+            "contrast": 8.1,
+            "under_ratio": 0.7,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下中右",
+            "key": "r2c3",
+            "bbox": [
+              800,
+              534,
+              267,
+              266
+            ],
+            "status": "warn",
+            "reasons": [
+              "低对比"
+            ],
+            "blur": 14.1,
+            "mean_lum": 73,
+            "contrast": 21.6,
+            "under_ratio": 0.4,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下右",
+            "key": "r2c4",
+            "bbox": [
+              1067,
+              534,
+              266,
+              266
+            ],
+            "status": "warn",
+            "reasons": [
+              "低对比"
+            ],
+            "blur": 15.6,
+            "mean_lum": 85.6,
+            "contrast": 24.8,
+            "under_ratio": 0.5,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下最右",
+            "key": "r2c5",
+            "bbox": [
+              1333,
+              534,
+              267,
+              266
+            ],
+            "status": "warn",
+            "reasons": [
+              "低对比"
+            ],
+            "blur": 10.6,
+            "mean_lum": 58.4,
+            "contrast": 18.5,
+            "under_ratio": 0.5,
+            "over_ratio": 0
+          },
+          {
+            "region": "下左",
+            "key": "r3c0",
+            "bbox": [
+              0,
+              800,
+              267,
+              267
+            ],
+            "status": "fail",
+            "reasons": [
+              "过暗"
+            ],
+            "blur": 6.1,
+            "mean_lum": 43.5,
+            "contrast": 8.5,
+            "under_ratio": 0.7,
+            "over_ratio": 0
+          },
+          {
+            "region": "下中左",
+            "key": "r3c1",
+            "bbox": [
+              267,
+              800,
+              266,
+              267
+            ],
+            "status": "fail",
+            "reasons": [
+              "过暗"
+            ],
+            "blur": 6.7,
+            "mean_lum": 32.2,
+            "contrast": 12.2,
+            "under_ratio": 0.6,
+            "over_ratio": 0
+          },
+          {
+            "region": "下中",
+            "key": "r3c2",
+            "bbox": [
+              533,
+              800,
+              267,
+              267
+            ],
+            "status": "fail",
+            "reasons": [
+              "无细节"
+            ],
+            "blur": 5.5,
+            "mean_lum": 40.4,
+            "contrast": 13,
+            "under_ratio": 0.6,
+            "over_ratio": 0
+          },
+          {
+            "region": "下中右",
+            "key": "r3c3",
+            "bbox": [
+              800,
+              800,
+              267,
+              267
+            ],
+            "status": "fail",
+            "reasons": [
+              "略糊"
+            ],
+            "blur": 8.8,
+            "mean_lum": 26,
+            "contrast": 14.7,
+            "under_ratio": 0.7,
+            "over_ratio": 0
+          },
+          {
+            "region": "下右",
+            "key": "r3c4",
+            "bbox": [
+              1067,
+              800,
+              266,
+              267
+            ],
+            "status": "fail",
+            "reasons": [
+              "无细节"
+            ],
+            "blur": 7,
+            "mean_lum": 42.5,
+            "contrast": 14.3,
+            "under_ratio": 0.6,
+            "over_ratio": 0
+          },
+          {
+            "region": "下最右",
+            "key": "r3c5",
+            "bbox": [
+              1333,
+              800,
+              267,
+              267
+            ],
+            "status": "fail",
+            "reasons": [
+              "略糊"
+            ],
+            "blur": 5.3,
+            "mean_lum": 25,
+            "contrast": 13.1,
+            "under_ratio": 0.6,
+            "over_ratio": 0
+          }
+        ],
+        "annotated_url": "/media/insp_20260919_153000_ab12/p3_quality.jpg"
+      }
+    },
+    {
+      "id": "p4",
+      "filename": "store4.jpg",
+      "camera": "通道与消防",
+      "size": [
+        1600,
+        1067
+      ],
+      "duplicate_of": null,
+      "quality": {
+        "status": "warn",
+        "ok": 13,
+        "warn": 6,
+        "fail": 5,
+        "tiles": [
+          {
+            "region": "上左",
+            "key": "r0c0",
+            "bbox": [
+              0,
+              0,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 24.4,
+            "mean_lum": 152.1,
+            "contrast": 35.7,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上中左",
+            "key": "r0c1",
+            "bbox": [
+              267,
+              0,
+              266,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 21.9,
+            "mean_lum": 129.9,
+            "contrast": 36.2,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上中",
+            "key": "r0c2",
+            "bbox": [
+              533,
+              0,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 18.1,
+            "mean_lum": 157.4,
+            "contrast": 38.9,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上中右",
+            "key": "r0c3",
+            "bbox": [
+              800,
+              0,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 20.3,
+            "mean_lum": 142.1,
+            "contrast": 37.7,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上右",
+            "key": "r0c4",
+            "bbox": [
+              1067,
+              0,
+              266,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 23.8,
+            "mean_lum": 111.6,
+            "contrast": 38.3,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上最右",
+            "key": "r0c5",
+            "bbox": [
+              1333,
+              0,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 25.2,
+            "mean_lum": 147.2,
+            "contrast": 44.2,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上左",
+            "key": "r1c0",
+            "bbox": [
+              0,
+              267,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 21.7,
+            "mean_lum": 117.1,
+            "contrast": 41.1,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上中左",
+            "key": "r1c1",
+            "bbox": [
+              267,
+              267,
+              266,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 23.3,
+            "mean_lum": 116.2,
+            "contrast": 38.5,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上中",
+            "key": "r1c2",
+            "bbox": [
+              533,
+              267,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 25.7,
+            "mean_lum": 154.6,
+            "contrast": 40.7,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上中右",
+            "key": "r1c3",
+            "bbox": [
+              800,
+              267,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 22.9,
+            "mean_lum": 141.1,
+            "contrast": 42.3,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上右",
+            "key": "r1c4",
+            "bbox": [
+              1067,
+              267,
+              266,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 18,
+            "mean_lum": 139,
+            "contrast": 44.9,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上最右",
+            "key": "r1c5",
+            "bbox": [
+              1333,
+              267,
+              267,
+              267
+            ],
+            "status": "warn",
+            "reasons": [
+              "略糊"
+            ],
+            "blur": 13.1,
+            "mean_lum": 72.3,
+            "contrast": 25,
+            "under_ratio": 0.4,
+            "over_ratio": 0.1
+          },
+          {
+            "region": "中下左",
+            "key": "r2c0",
+            "bbox": [
+              0,
+              534,
+              267,
+              266
+            ],
+            "status": "warn",
+            "reasons": [
+              "低对比"
+            ],
+            "blur": 14.8,
+            "mean_lum": 59.9,
+            "contrast": 27.1,
+            "under_ratio": 0.4,
+            "over_ratio": 0.1
+          },
+          {
+            "region": "中下中左",
+            "key": "r2c1",
+            "bbox": [
+              267,
+              534,
+              266,
+              266
+            ],
+            "status": "warn",
+            "reasons": [
+              "偏暗"
+            ],
+            "blur": 11.2,
+            "mean_lum": 47.1,
+            "contrast": 18.1,
+            "under_ratio": 0.4,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下中",
+            "key": "r2c2",
+            "bbox": [
+              533,
+              534,
+              267,
+              266
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 21.3,
+            "mean_lum": 152.6,
+            "contrast": 39.7,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下中右",
+            "key": "r2c3",
+            "bbox": [
+              800,
+              534,
+              267,
+              266
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 21.5,
+            "mean_lum": 158.6,
+            "contrast": 35.2,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下右",
+            "key": "r2c4",
+            "bbox": [
+              1067,
+              534,
+              266,
+              266
+            ],
+            "status": "warn",
+            "reasons": [
+              "低对比"
+            ],
+            "blur": 14.4,
+            "mean_lum": 87,
+            "contrast": 19.3,
+            "under_ratio": 0.4,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下最右",
+            "key": "r2c5",
+            "bbox": [
+              1333,
+              534,
+              267,
+              266
+            ],
+            "status": "fail",
+            "reasons": [
+              "无细节"
+            ],
+            "blur": 8.1,
+            "mean_lum": 31.6,
+            "contrast": 14.3,
+            "under_ratio": 0.7,
+            "over_ratio": 0
+          },
+          {
+            "region": "下左",
+            "key": "r3c0",
+            "bbox": [
+              0,
+              800,
+              267,
+              267
+            ],
+            "status": "fail",
+            "reasons": [
+              "过暗"
+            ],
+            "blur": 7.5,
+            "mean_lum": 41,
+            "contrast": 14.2,
+            "under_ratio": 0.6,
+            "over_ratio": 0
+          },
+          {
+            "region": "下中左",
+            "key": "r3c1",
+            "bbox": [
+              267,
+              800,
+              266,
+              267
+            ],
+            "status": "fail",
+            "reasons": [
+              "过暗"
+            ],
+            "blur": 5.1,
+            "mean_lum": 41.1,
+            "contrast": 9.3,
+            "under_ratio": 0.6,
+            "over_ratio": 0
+          },
+          {
+            "region": "下中",
+            "key": "r3c2",
+            "bbox": [
+              533,
+              800,
+              267,
+              267
+            ],
+            "status": "warn",
+            "reasons": [
+              "偏暗"
+            ],
+            "blur": 10.3,
+            "mean_lum": 88.8,
+            "contrast": 20.8,
+            "under_ratio": 0.4,
+            "over_ratio": 0
+          },
+          {
+            "region": "下中右",
+            "key": "r3c3",
+            "bbox": [
+              800,
+              800,
+              267,
+              267
+            ],
+            "status": "warn",
+            "reasons": [
+              "偏暗"
+            ],
+            "blur": 14.3,
+            "mean_lum": 72.9,
+            "contrast": 21.7,
+            "under_ratio": 0.4,
+            "over_ratio": 0
+          },
+          {
+            "region": "下右",
+            "key": "r3c4",
+            "bbox": [
+              1067,
+              800,
+              266,
+              267
+            ],
+            "status": "fail",
+            "reasons": [
+              "略糊"
+            ],
+            "blur": 6,
+            "mean_lum": 41.1,
+            "contrast": 12.8,
+            "under_ratio": 0.7,
+            "over_ratio": 0
+          },
+          {
+            "region": "下最右",
+            "key": "r3c5",
+            "bbox": [
+              1333,
+              800,
+              267,
+              267
+            ],
+            "status": "fail",
+            "reasons": [
+              "略糊"
+            ],
+            "blur": 8.4,
+            "mean_lum": 41.5,
+            "contrast": 14.7,
+            "under_ratio": 0.7,
+            "over_ratio": 0
+          }
+        ],
+        "annotated_url": "/media/insp_20260919_153000_ab12/p4_quality.jpg"
+      }
+    },
+    {
+      "id": "p5",
+      "filename": "IMG_2381.jpg",
+      "camera": "未指定",
+      "size": [
+        1600,
+        1067
+      ],
+      "duplicate_of": "p3",
+      "quality": {
+        "status": "fail",
+        "ok": 8,
+        "warn": 7,
+        "fail": 9,
+        "tiles": [
+          {
+            "region": "上左",
+            "key": "r0c0",
+            "bbox": [
+              0,
+              0,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 20.8,
+            "mean_lum": 131.1,
+            "contrast": 44.3,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上中左",
+            "key": "r0c1",
+            "bbox": [
+              267,
+              0,
+              266,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 19.2,
+            "mean_lum": 144.5,
+            "contrast": 40.4,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上中",
+            "key": "r0c2",
+            "bbox": [
+              533,
+              0,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 23.2,
+            "mean_lum": 145.2,
+            "contrast": 32,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上中右",
+            "key": "r0c3",
+            "bbox": [
+              800,
+              0,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 25.8,
+            "mean_lum": 119.9,
+            "contrast": 35,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上右",
+            "key": "r0c4",
+            "bbox": [
+              1067,
+              0,
+              266,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 21.4,
+            "mean_lum": 143.4,
+            "contrast": 32.3,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "上最右",
+            "key": "r0c5",
+            "bbox": [
+              1333,
+              0,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 24.1,
+            "mean_lum": 145.1,
+            "contrast": 39.2,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上左",
+            "key": "r1c0",
+            "bbox": [
+              0,
+              267,
+              267,
+              267
+            ],
+            "status": "warn",
+            "reasons": [
+              "偏暗"
+            ],
+            "blur": 13.4,
+            "mean_lum": 73.7,
+            "contrast": 23.9,
+            "under_ratio": 0.4,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上中左",
+            "key": "r1c1",
+            "bbox": [
+              267,
+              267,
+              266,
+              267
+            ],
+            "status": "warn",
+            "reasons": [
+              "略糊"
+            ],
+            "blur": 11.6,
+            "mean_lum": 83.9,
+            "contrast": 20.1,
+            "under_ratio": 0.3,
+            "over_ratio": 0.1
+          },
+          {
+            "region": "中上中",
+            "key": "r1c2",
+            "bbox": [
+              533,
+              267,
+              267,
+              267
+            ],
+            "status": "warn",
+            "reasons": [
+              "偏暗"
+            ],
+            "blur": 11.6,
+            "mean_lum": 86,
+            "contrast": 21.9,
+            "under_ratio": 0.5,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上中右",
+            "key": "r1c3",
+            "bbox": [
+              800,
+              267,
+              267,
+              267
+            ],
+            "status": "warn",
+            "reasons": [
+              "低对比"
+            ],
+            "blur": 11.5,
+            "mean_lum": 66.1,
+            "contrast": 21.6,
+            "under_ratio": 0.3,
+            "over_ratio": 0.1
+          },
+          {
+            "region": "中上右",
+            "key": "r1c4",
+            "bbox": [
+              1067,
+              267,
+              266,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 21.5,
+            "mean_lum": 140.7,
+            "contrast": 41.4,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中上最右",
+            "key": "r1c5",
+            "bbox": [
+              1333,
+              267,
+              267,
+              267
+            ],
+            "status": "ok",
+            "reasons": [],
+            "blur": 21.5,
+            "mean_lum": 138.2,
+            "contrast": 40.7,
+            "under_ratio": 0,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下左",
+            "key": "r2c0",
+            "bbox": [
+              0,
+              534,
+              267,
+              266
+            ],
+            "status": "fail",
+            "reasons": [
+              "略糊"
+            ],
+            "blur": 8.7,
+            "mean_lum": 27.6,
+            "contrast": 14.1,
+            "under_ratio": 0.6,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下中左",
+            "key": "r2c1",
+            "bbox": [
+              267,
+              534,
+              266,
+              266
+            ],
+            "status": "fail",
+            "reasons": [
+              "过暗"
+            ],
+            "blur": 9,
+            "mean_lum": 38.6,
+            "contrast": 11.2,
+            "under_ratio": 0.7,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下中",
+            "key": "r2c2",
+            "bbox": [
+              533,
+              534,
+              267,
+              266
+            ],
+            "status": "fail",
+            "reasons": [
+              "过暗"
+            ],
+            "blur": 6.8,
+            "mean_lum": 38.8,
+            "contrast": 8.1,
+            "under_ratio": 0.7,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下中右",
+            "key": "r2c3",
+            "bbox": [
+              800,
+              534,
+              267,
+              266
+            ],
+            "status": "warn",
+            "reasons": [
+              "低对比"
+            ],
+            "blur": 14.1,
+            "mean_lum": 73,
+            "contrast": 21.6,
+            "under_ratio": 0.4,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下右",
+            "key": "r2c4",
+            "bbox": [
+              1067,
+              534,
+              266,
+              266
+            ],
+            "status": "warn",
+            "reasons": [
+              "低对比"
+            ],
+            "blur": 15.6,
+            "mean_lum": 85.6,
+            "contrast": 24.8,
+            "under_ratio": 0.5,
+            "over_ratio": 0
+          },
+          {
+            "region": "中下最右",
+            "key": "r2c5",
+            "bbox": [
+              1333,
+              534,
+              267,
+              266
+            ],
+            "status": "warn",
+            "reasons": [
+              "低对比"
+            ],
+            "blur": 10.6,
+            "mean_lum": 58.4,
+            "contrast": 18.5,
+            "under_ratio": 0.5,
+            "over_ratio": 0
+          },
+          {
+            "region": "下左",
+            "key": "r3c0",
+            "bbox": [
+              0,
+              800,
+              267,
+              267
+            ],
+            "status": "fail",
+            "reasons": [
+              "过暗"
+            ],
+            "blur": 6.1,
+            "mean_lum": 43.5,
+            "contrast": 8.5,
+            "under_ratio": 0.7,
+            "over_ratio": 0
+          },
+          {
+            "region": "下中左",
+            "key": "r3c1",
+            "bbox": [
+              267,
+              800,
+              266,
+              267
+            ],
+            "status": "fail",
+            "reasons": [
+              "过暗"
+            ],
+            "blur": 6.7,
+            "mean_lum": 32.2,
+            "contrast": 12.2,
+            "under_ratio": 0.6,
+            "over_ratio": 0
+          },
+          {
+            "region": "下中",
+            "key": "r3c2",
+            "bbox": [
+              533,
+              800,
+              267,
+              267
+            ],
+            "status": "fail",
+            "reasons": [
+              "无细节"
+            ],
+            "blur": 5.5,
+            "mean_lum": 40.4,
+            "contrast": 13,
+            "under_ratio": 0.6,
+            "over_ratio": 0
+          },
+          {
+            "region": "下中右",
+            "key": "r3c3",
+            "bbox": [
+              800,
+              800,
+              267,
+              267
+            ],
+            "status": "fail",
+            "reasons": [
+              "略糊"
+            ],
+            "blur": 8.8,
+            "mean_lum": 26,
+            "contrast": 14.7,
+            "under_ratio": 0.7,
+            "over_ratio": 0
+          },
+          {
+            "region": "下右",
+            "key": "r3c4",
+            "bbox": [
+              1067,
+              800,
+              266,
+              267
+            ],
+            "status": "fail",
+            "reasons": [
+              "无细节"
+            ],
+            "blur": 7,
+            "mean_lum": 42.5,
+            "contrast": 14.3,
+            "under_ratio": 0.6,
+            "over_ratio": 0
+          },
+          {
+            "region": "下最右",
+            "key": "r3c5",
+            "bbox": [
+              1333,
+              800,
+              267,
+              267
+            ],
+            "status": "fail",
+            "reasons": [
+              "略糊"
+            ],
+            "blur": 5.3,
+            "mean_lum": 25,
+            "contrast": 13.1,
+            "under_ratio": 0.6,
+            "over_ratio": 0
+          }
+        ],
+        "annotated_url": "/media/insp_20260919_153000_ab12/p5_quality.jpg"
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "f1",
+      "rule_id": "CS-003",
+      "category": "清洁与安全",
+      "title": "通道、疏散区域、消防设备不得被占用",
+      "issue": "主通道内可见 2 个补货纸箱与 1 辆补货车，通道净宽目测不足 60cm，人员需侧身通过",
+      "standard": "通道、疏散区域和消防设备不得被占用",
+      "source": "项目要求.md#陈列检查规则·清洁与安全",
+      "region": "通道与消防 · 中上中",
+      "camera": "通道与消防",
+      "photo_id": "p4",
+      "bbox": [
+        612,
+        300,
+        420,
+        200
+      ],
+      "severity": "高",
+      "confidence": 0.93,
+      "status": "confirmed",
+      "requires_human": true,
+      "method": "vlm_semantic",
+      "evidence_url": "/media/insp_20260919_153000_ab12/f1_crop.jpg",
+      "remediation": "立即清除通道/疏散区域/消防设备前的占用物，保持疏散走道净宽不小于 1.10m",
+      "suggested_deadline": "2026-09-20"
+    },
+    {
+      "id": "f2",
+      "rule_id": "DP-001",
+      "category": "叠装",
+      "title": "每堆叠装 3–6 件",
+      "issue": "中岛第 2 堆可见 8 件，超过上限 6 件",
+      "standard": "每堆 3–6 件、最多 6 件",
+      "source": "项目要求.md#陈列检查规则·叠装",
+      "region": "叠装中岛 · 中部",
+      "camera": "叠装中岛",
+      "photo_id": "p2",
+      "bbox": [
+        820,
+        430,
+        300,
+        220
+      ],
+      "severity": "中",
+      "confidence": 0.86,
+      "status": "confirmed",
+      "requires_human": false,
+      "method": "vlm_local",
+      "evidence_url": "/media/insp_20260919_153000_ab12/f2_crop.jpg",
+      "remediation": "将该堆调整至 3–6 件（当前超出/不足），保持同一叠为同一款同色",
+      "suggested_deadline": "2026-09-22"
+    },
+    {
+      "id": "f3",
+      "rule_id": "SH-001",
+      "category": "鞋包配件",
+      "title": "鞋应成双",
+      "issue": "层板可见 3 只鞋，其中 1 只为单只陈列，未成双",
+      "standard": "鞋应成双、方向一致",
+      "source": "项目要求.md#陈列检查规则·鞋包配件",
+      "region": "鞋包配件 · 上左",
+      "camera": "鞋包配件",
+      "photo_id": "p3",
+      "bbox": [
+        200,
+        40,
+        300,
+        200
+      ],
+      "severity": "中",
+      "confidence": 0.81,
+      "status": "confirmed",
+      "requires_human": false,
+      "method": "vlm_local",
+      "evidence_url": "/media/insp_20260919_153000_ab12/f3_crop.jpg",
+      "remediation": "补齐同款同码的另一只鞋；若为单只陈列道具请忽略本项并说明",
+      "suggested_deadline": "2026-09-22"
+    },
+    {
+      "id": "f4",
+      "rule_id": "SH-004",
+      "category": "鞋包配件",
+      "title": "不得悬出层板或遮挡价签",
+      "issue": "层板右侧包袋超出层板前缘并遮挡 2 个价签，顾客无法读取价格",
+      "standard": "不得悬出层板或遮挡价签",
+      "source": "项目要求.md#陈列检查规则·鞋包配件",
+      "region": "鞋包配件 · 中上右",
+      "camera": "鞋包配件",
+      "photo_id": "p3",
+      "bbox": [
+        1100,
+        300,
+        320,
+        200
+      ],
+      "severity": "中",
+      "confidence": 0.78,
+      "status": "confirmed",
+      "requires_human": false,
+      "method": "vlm_semantic",
+      "evidence_url": "/media/insp_20260919_153000_ab12/f4_crop.jpg",
+      "remediation": "将商品整体内移，露出价签并确保不超出层板前缘",
+      "suggested_deadline": "2026-09-22"
+    },
+    {
+      "id": "f5",
+      "rule_id": "HG-003",
+      "category": "挂装",
+      "title": "挂装间距均匀",
+      "issue": "同一挂杆 12 件挂装间距目测 1–9cm 不等，右侧 3 件明显挤压",
+      "standard": "同组衣架间距均匀",
+      "source": "项目要求.md#陈列检查规则·挂装",
+      "region": "挂装正面 · 上右",
+      "camera": "挂装正面",
+      "photo_id": "p1",
+      "bbox": [
+        1080,
+        40,
+        400,
+        200
+      ],
+      "severity": "低",
+      "confidence": 0.8,
+      "status": "confirmed",
+      "requires_human": false,
+      "method": "cv_geometry",
+      "evidence_url": "/media/insp_20260919_153000_ab12/f5_crop.jpg",
+      "remediation": "按每米约 12–14 件（秋冬 10–12 件）重新分布衣架，参考间距 3–5cm，保证视觉等距",
+      "suggested_deadline": "2026-09-26"
+    },
+    {
+      "id": "f6",
+      "rule_id": "DP-002",
+      "category": "叠装",
+      "title": "折叠宽度与前沿对齐",
+      "issue": "第 2 堆前沿较同排其他堆凸出约 2cm，整排前沿不在一条线上",
+      "standard": "同堆折叠宽度与前沿对齐",
+      "source": "项目要求.md#陈列检查规则·叠装",
+      "region": "叠装中岛 · 中部",
+      "camera": "叠装中岛",
+      "photo_id": "p2",
+      "bbox": [
+        790,
+        470,
+        340,
+        240
+      ],
+      "severity": "低",
+      "confidence": 0.75,
+      "status": "confirmed",
+      "requires_human": false,
+      "method": "cv_geometry",
+      "evidence_url": "/media/insp_20260919_153000_ab12/f6_crop.jpg",
+      "remediation": "以层板前沿为基准重新折叠，保证每层前缘与两侧边线对齐",
+      "suggested_deadline": "2026-09-26"
+    }
+  ],
+  "suspects": [
+    {
+      "id": "s1",
+      "rule_id": "DP-004",
+      "category": "叠装",
+      "title": "商品不得落地或悬出层板",
+      "issue": "右下堆为深色叠装且相互叠压，是否悬出层板判定置信度不足（估计悬出 0–3cm）",
+      "standard": "商品不得落地或悬出层板",
+      "source": "项目要求.md#陈列检查规则·叠装",
+      "region": "叠装中岛 · 右下",
+      "camera": "叠装中岛",
+      "photo_id": "p2",
+      "bbox": [
+        980,
+        640,
+        300,
+        200
+      ],
+      "severity": "高",
+      "confidence": 0.58,
+      "status": "suspect",
+      "requires_human": true,
+      "method": "cv_geometry",
+      "evidence_url": "/media/insp_20260919_153000_ab12/s1_crop.jpg",
+      "remediation": "立即将落地/悬出商品归位；若为补货暂放，请移至后场并说明",
+      "suggested_deadline": "2026-09-20"
+    },
+    {
+      "id": "s2",
+      "rule_id": "HG-006",
+      "category": "挂装",
+      "title": "不得大面积空挂",
+      "issue": "挂杆右侧空挂比例约 26%，接近 30% 上限，是否为断码待现场确认",
+      "standard": "不得大面积空挂",
+      "source": "项目要求.md#陈列检查规则·挂装",
+      "region": "挂装正面 · 中上中右",
+      "camera": "挂装正面",
+      "photo_id": "p1",
+      "bbox": [
+        700,
+        300,
+        500,
+        200
+      ],
+      "severity": "中",
+      "confidence": 0.61,
+      "status": "suspect",
+      "requires_human": true,
+      "method": "cv_geometry",
+      "evidence_url": "/media/insp_20260919_153000_ab12/s2_crop.jpg",
+      "remediation": "补充货品或收紧本组陈列，空挂比例控制在 30% 以内；如为断码请在牌面标注",
+      "suggested_deadline": "2026-09-22"
+    },
+    {
+      "id": "s3",
+      "rule_id": "PT-001",
+      "category": "价签",
+      "title": "每个陈列组应有价签",
+      "issue": "中岛左侧第 3 组未见价签，可能被商品遮挡或本身缺失",
+      "standard": "每个陈列组有价签",
+      "source": "项目要求.md#陈列检查规则·价签",
+      "region": "叠装中岛 · 中上中左",
+      "camera": "叠装中岛",
+      "photo_id": "p2",
+      "bbox": [
+        300,
+        300,
+        400,
+        220
+      ],
+      "severity": "中",
+      "confidence": 0.55,
+      "status": "suspect",
+      "requires_human": true,
+      "method": "vlm_semantic",
+      "evidence_url": "/media/insp_20260919_153000_ab12/s3_crop.jpg",
+      "remediation": "为缺失价签的陈列组补打价签；若为同款多件，至少保证每组一个价签",
+      "suggested_deadline": "2026-09-22"
+    },
+    {
+      "id": "s4",
+      "rule_id": "SH-003",
+      "category": "鞋包配件",
+      "title": "商品等距对齐",
+      "issue": "层板商品间距目测 6–14cm 不均，等距对齐判定置信度不足",
+      "standard": "商品等距对齐",
+      "source": "项目要求.md#陈列检查规则·鞋包配件",
+      "region": "鞋包配件 · 上中右",
+      "camera": "鞋包配件",
+      "photo_id": "p3",
+      "bbox": [
+        800,
+        40,
+        300,
+        200
+      ],
+      "severity": "低",
+      "confidence": 0.6,
+      "status": "suspect",
+      "requires_human": true,
+      "method": "cv_geometry",
+      "evidence_url": "/media/insp_20260919_153000_ab12/s4_crop.jpg",
+      "remediation": "以层板格位为基准等距摆放，左右留白一致",
+      "suggested_deadline": "2026-09-26"
+    },
+    {
+      "id": "s5",
+      "rule_id": "CS-002",
+      "category": "清洁与安全",
+      "title": "无纸箱、补货袋等杂物",
+      "issue": "通道侧墙边可见 1 个纸箱与 2 个补货袋，是否为临时补货无法确认",
+      "standard": "无纸箱、补货袋等杂物",
+      "source": "项目要求.md#陈列检查规则·清洁与安全",
+      "region": "通道与消防 · 中下中",
+      "camera": "通道与消防",
+      "photo_id": "p4",
+      "bbox": [
+        533,
+        540,
+        500,
+        240
+      ],
+      "severity": "中",
+      "confidence": 0.57,
+      "status": "suspect",
+      "requires_human": true,
+      "method": "vlm_semantic",
+      "evidence_url": "/media/insp_20260919_153000_ab12/s5_crop.jpg",
+      "remediation": "将纸箱、补货袋移至后场；若位于顾客动线可见范围必须当班清理",
+      "suggested_deadline": "2026-09-22"
+    }
+  ],
+  "cannot_judge": [
+    {
+      "rule_id": "HG-004",
+      "category": "挂装",
+      "title": "衣物自然垂直",
+      "reason_type": "T1",
+      "reason": "挂装正面照下半部过暗（下排平均亮度 33–44，低于门限 60，判为不达标），无法判断衣物是否自然垂直。请在开灯后正对挂杆重拍「挂装正面」，让整排挂装充满画面。",
+      "camera": "挂装正面",
+      "photo_id": "p1",
+      "action": "retake"
+    },
+    {
+      "rule_id": "SH-002",
+      "category": "鞋包配件",
+      "title": "鞋方向一致",
+      "reason_type": "T1",
+      "reason": "鞋包配件照中下部过暗（区域平均亮度 25–44，低于门限 60，判为不达标），鞋头方向无法判断。请补光后正对层板平拍「鞋包配件」，让左右两端都入画面。",
+      "camera": "鞋包配件",
+      "photo_id": "p3",
+      "action": "retake"
+    },
+    {
+      "rule_id": "PH-004",
+      "category": "照片有效性",
+      "title": "缺少机位或局部未入镜",
+      "reason_type": "T1",
+      "reason": "本批次没有「价签近景」机位照片，价签文字内容不具备判定条件。请按拍摄引导补拍价签近景：单个价签文字占画面三分之一以上并避开反光。",
+      "camera": null,
+      "photo_id": null,
+      "action": "retake"
+    },
+    {
+      "rule_id": "MD-004",
+      "category": "模特",
+      "title": "模特与底座稳固",
+      "reason_type": "T2",
+      "reason": "该信息无法从照片获取（需现场触感确认），照片只能反映模特外观是否完整。",
+      "camera": null,
+      "photo_id": null,
+      "action": "human"
+    },
+    {
+      "rule_id": "CS-005",
+      "category": "清洁与安全",
+      "title": "货架、层板、挂杆不得松脱",
+      "reason_type": "T2",
+      "reason": "结构是否松脱需现场推拉确认，静态照片无法判断连接件状态。",
+      "camera": null,
+      "photo_id": null,
+      "action": "human"
+    }
+  ],
+  "disclaimer": "本结论由 AI 辅助生成，不直接作为奖惩依据；高严重度项须人工确认。"
+}

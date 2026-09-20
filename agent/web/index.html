@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<title>服装门店陈列检查助手</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="demo-banner" class="demo-banner" role="status" hidden>
+  <span class="demo-banner-icon" aria-hidden="true">!</span>
+  <span class="demo-banner-text">演示模式：未接入视觉模型，结论为占位</span>
+</div>
+
+<div id="boot-error" class="boot-error" role="alert" hidden></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">陈列</span>
+      <span class="brand-text">
+        <span class="brand-title">服装门店陈列检查助手</span>
+        <span class="brand-sub">上传门店照片 · 自动初筛 · 给出标准与证据</span>
+      </span>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="btn-demo" class="btn btn-ghost btn-sm">演示数据</button>
+    </div>
+  </div>
+</header>
+
+<main class="app">
+
+  <section id="view-upload" class="view" aria-label="上传视图">
+    <form id="upload-form" novalidate>
+
+      <section class="panel">
+        <h2 class="panel-title"><span class="step">1</span>门店信息</h2>
+        <div class="field">
+          <label class="field-label" for="store-id">门店 ID<span class="req">必填</span></label>
+          <input id="store-id" name="store_id" class="input" type="text" value="SH-0123"
+                 placeholder="例如：SH-0123" autocomplete="off" required />
+        </div>
+        <div class="field">
+          <label class="field-label" for="store-name">门店名称<span class="opt">选填</span></label>
+          <input id="store-name" name="store_name" class="input" type="text"
+                 placeholder="例如：上海南京西路店" autocomplete="off" />
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title"><span class="step">2</span>拍摄引导</h2>
+        <p class="panel-hint">
+          机位决定能判定哪些检查项。点开每一项看「拍什么 / 怎么拍 / 能查出什么」，拍完在下方为每张照片选对应机位。
+        </p>
+        <div class="guide-actions">
+          <button type="button" class="btn btn-sm" id="btn-guide-expand">全部展开</button>
+          <button type="button" class="btn btn-sm" id="btn-guide-collapse">全部收起</button>
+        </div>
+        <div id="camera-guide" class="guide-list"></div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">
+          <span class="step">3</span>选择照片
+          <span class="counter" id="photo-counter">0 / 12</span>
+        </h2>
+        <div id="dropzone" class="dropzone" tabindex="0" role="button"
+             aria-label="选择照片，或把照片拖到这里">
+          <input id="file-input" class="visually-hidden" type="file" accept="image/*" multiple />
+          <div class="dropzone-icon" aria-hidden="true">+</div>
+          <div class="dropzone-main">点击选择照片，或把照片拖到这里</div>
+          <div class="dropzone-hint">最多 12 张，单张不超过 8MB；每张照片单独选择机位</div>
+        </div>
+
+        <div id="upload-errors" class="alert alert-warn" role="alert" hidden></div>
+        <ul id="slot-list" class="slot-list"></ul>
+      </section>
+
+      <div class="submit-bar">
+        <button type="button" id="btn-submit" class="btn btn-primary btn-block">提交检查</button>
+      </div>
+      <p id="submit-status" class="submit-status" role="status" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="submit-status-text">正在识别…</span>
+      </p>
+      <div id="submit-error" class="alert alert-error" role="alert" hidden></div>
+    </form>
+  </section>
+
+  <section id="view-result" class="view" aria-label="结果视图" hidden>
+    <div class="result-toolbar">
+      <button type="button" id="btn-restart-top" class="btn btn-ghost">← 再检查一批</button>
+      <div class="toolbar-right">
+        <button type="button" id="btn-report" class="btn">打开 HTML 报告</button>
+        <button type="button" id="btn-download" class="btn">下载 JSON</button>
+      </div>
+    </div>
+
+    <div id="result-head" class="result-head"></div>
+    <div id="result-conclusion"></div>
+
+    <section class="result-section" id="sec-findings" hidden>
+      <h2 class="section-title">问题清单<span class="section-count" id="count-findings"></span></h2>
+      <p class="section-note">按严重程度排序：高 → 中 → 低。每条都给出对应标准、区域、证据图与整改建议。</p>
+      <div id="list-findings" class="cards"></div>
+    </section>
+
+    <section class="result-section" id="sec-suspects" hidden>
+      <h2 class="section-title">疑似问题<span class="section-count" id="count-suspects"></span></h2>
+      <p class="section-note">模型置信度不足，<strong>需督导确认后</strong>才成立；不参与门店计分。</p>
+      <div id="list-suspects" class="cards"></div>
+    </section>
+
+    <section class="result-section" id="sec-cannot" hidden>
+      <h2 class="section-title">无法判断<span class="section-count" id="count-cannot"></span></h2>
+      <p class="section-note">系统对这些检查项<strong>明确不下结论</strong>：既不算合格，也不算不合格。请按提示补拍或转人工。</p>
+      <div id="list-cannot"></div>
+    </section>
+
+    <section class="result-section" id="sec-photos" hidden>
+      <h2 class="section-title">照片质量<span class="section-count" id="count-photos"></span></h2>
+      <p class="section-note">质量不达标的区域会让相关检查项转为「无法判断」，补拍后重新提交即可。</p>
+      <div id="list-photos" class="photo-list"></div>
+    </section>
+
+    <div id="result-disclaimer" class="disclaimer"></div>
+
+    <div class="result-toolbar result-toolbar-bottom">
+      <button type="button" id="btn-restart-bottom" class="btn btn-primary btn-block">再检查一批</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>服装门店陈列检查助手 · 结论由 AI 辅助生成，不直接作为奖惩依据</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# 密钥与本地数据：绝不进仓库
+.env
+data/
+media/
+
+# 运行产物
+.research/out/
+*.log
+eval/last_result.json
+
+# 实测素材：4 张照片来自 Unsplash / Pexels（出处见《产品分析》附录 B），
+# 属第三方素材，不随仓库分发；本地复现方式见 eval/README.md「素材获取」
+.research/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# 编辑器 / 系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

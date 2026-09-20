@@ -1,0 +1,61 @@
+{
+  "meta": {
+    "note": "种子集 n=4，仅用于跑通 harness 与回归，不具备统计意义；标注依据是《产品分析-服装门店陈列检查助手.md》§4.1 的真实照片实测结论（人工在 1600px 原图裁剪放大后确认）。",
+    "source": "产品分析-服装门店陈列检查助手.md §4.1",
+    "labels_rule": "只标注有真实依据的项；没有依据的一律不标，禁止臆造",
+    "allowed_values": ["hit", "clear", "cannot", "suspect_or_cannot", "human"],
+    "value_semantics": {
+      "hit": "确实存在该问题",
+      "clear": "确认不存在该问题",
+      "cannot": "无法判断（补拍或人工均可）",
+      "suspect_or_cannot": "低置信疑似或无法判断（关键是不得下确定结论）",
+      "human": "必须是人工/现场确认类（action=human）"
+    },
+    "mock_mode_note": "演示模式下，占位模型不具备能力的检查项会被 harness 跳过（不计入一致性分子分母），并在报告中显式标注“演示模式”。",
+    "cameras_used": {
+      "store1.jpg": "挂装正面",
+      "store2.jpg": "侧挂区",
+      "store3.jpg": "叠装中岛",
+      "store4.jpg": "挂装近景"
+    }
+  },
+  "cases": [
+    {
+      "photo": "store1.jpg",
+      "camera": "挂装正面",
+      "expect": {
+        "HG-001": "cannot",
+        "MD-003": "cannot"
+      },
+      "basis": "1600px 广角照片里挂钩仅约 10–20px，且被挂杆与衣物肩部遮挡：衣架方向与吊牌外露均不可靠判断"
+    },
+    {
+      "photo": "store2.jpg",
+      "camera": "侧挂区",
+      "expect": {
+        "HG-003": "hit",
+        "HG-002": "clear",
+        "HG-001": "cannot"
+      },
+      "basis": "实测：同一挂杆上左侧密集合叠、右侧大片空档，间距明显不均；衣架为同款木质（材质颜色一致）；挂钩朝向在广角下不可判"
+    },
+    {
+      "photo": "store3.jpg",
+      "camera": "叠装中岛",
+      "expect": {
+        "DP-002": "hit",
+        "DP-001": "suspect_or_cannot"
+      },
+      "basis": "实测：白色针织叠装各层前缘错位明显；深色/相互叠压的堆无法稳定计数"
+    },
+    {
+      "photo": "store4.jpg",
+      "camera": "挂装近景",
+      "expect": {
+        "HG-001": "cannot",
+        "MD-003": "cannot"
+      },
+      "basis": "实测：大光圈浅景深，前景大面积虚化，细粒度检查项不可判"
+    }
+  ]
+}
