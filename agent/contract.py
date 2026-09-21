@@ -166,6 +166,11 @@ class Report(BaseModel):
     suspects: list[Finding] = Field(default_factory=list)
     cannot_judge: list[CannotJudge] = Field(default_factory=list)
     disclaimer: str = DISCLAIMER
+    # 提交元信息（可选，默认 None；语义见《接口契约总表》§2 不变量 7）：
+    # duplicate_of   = 本次提交被幂等短路，复用该编号的既有报告（未新建记录、未消耗模型调用）
+    # photo_reuse_of = 本批照片与更早一次记录完全相同（超出幂等窗口 或 跨门店），新建记录但提请核实
+    duplicate_of: str | None = None
+    photo_reuse_of: str | None = None
 
     @property
     def is_mock(self) -> bool:
@@ -223,4 +228,32 @@ def check_invariants(report: Report, all_rule_ids: set[str] | None = None) -> li
         if missing:
             problems.append(f"规则未被覆盖：{sorted(missing)}")
 
+    return problems
+
+
+def check_submission_invariants(report: Report, known_ids: set[str], *,
+                                reused: bool = False) -> list[str]:
+    """校验提交元信息的不变量（《接口契约总表》§2 不变量 7），返回违规列表。
+
+    ``known_ids`` = 落库索引里**本次提交之前**已存在的 inspection_id 集合。
+    这两个字段是提交元信息，不参与结论语义（不得塞进 disclaimer / result_reason）。
+
+    ``reused=True``：本次是**幂等复用**既有报告——被复用的那条报告**可能本来就带**
+    ``photo_reuse_of``（那是它当初被创建时留下的历史标记，例如"跨店复用照片"）。
+    因此"两字段互斥"只约束**新生成**的报告，不约束被复用的报告；
+    否则第二次重复提交会把自己判成违规（实测踩过：CLI 直接抛 INSPECT_FAILED）。
+    """
+    problems: list[str] = []
+    if report.duplicate_of:
+        if report.duplicate_of != report.inspection_id:
+            problems.append("duplicate_of 非空 ⇒ inspection_id 必须就是被复用的既有记录编号")
+        if report.duplicate_of not in known_ids:
+            problems.append(f"duplicate_of 指向不存在的记录：{report.duplicate_of}")
+    if report.photo_reuse_of:
+        if report.photo_reuse_of == report.inspection_id:
+            problems.append("photo_reuse_of 必须指向更早的另一次记录，不能是自己")
+        if report.photo_reuse_of not in known_ids:
+            problems.append(f"photo_reuse_of 指向不存在的记录：{report.photo_reuse_of}")
+    if report.duplicate_of and report.photo_reuse_of and not reused:
+        problems.append("新生成的报告不得同时带 duplicate_of 与 photo_reuse_of（幂等与复用检测互斥）")
     return problems

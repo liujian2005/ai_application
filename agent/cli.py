@@ -119,6 +119,32 @@ def _print_summary(report) -> None:
     print()
 
 
+def _print_submission_notice(report, cfg) -> None:
+    """提交元信息提示（F11）：幂等复用 / 疑似复用旧图或跨店照片。"""
+    if report.duplicate_of:
+        print(f"[幂等] 本次提交与 {report.duplicate_of}（{report.submitted_at}）内容完全相同，"
+              f"已复用该记录，未重复消耗模型调用")
+        return
+    if not report.photo_reuse_of:
+        return
+
+    earlier = None
+    try:
+        earlier = load_inspection(report.photo_reuse_of, cfg=cfg)
+    except PipelineError:
+        pass
+    if earlier is None:
+        print(f"[警告] 疑似复用照片：与更早记录 {report.photo_reuse_of} 的照片完全相同，"
+              f"请督导核实是否为新拍摄")
+    elif (earlier.store_id or "").strip() == (report.store_id or "").strip():
+        print(f"[警告] 疑似复用旧图：与 {report.photo_reuse_of}（{earlier.submitted_at}）照片完全相同，"
+              f"已超出 {cfg.idempotency_window_minutes:g} 分钟幂等窗口；请督导核实是否为新拍摄")
+    else:
+        label = (earlier.store_id or "").strip() or "（未填编号）"
+        print(f"[警告] 疑似跨店复用照片：与门店 {label} 的 {report.photo_reuse_of}"
+              f"（{earlier.submitted_at}）照片完全相同；请督导核实")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="agent.cli", description="服装门店陈列检查助手（CLI）")
     parser.add_argument("--photos", nargs="*", default=[], help="照片路径，可多个，支持通配")
@@ -177,6 +203,7 @@ def main(argv: list[str] | None = None) -> int:
                   if args.json else "")
             if not args.json:
                 _print_summary(report)
+                _print_submission_notice(report, cfg)
             return 0
 
         if args.compare:
@@ -208,6 +235,7 @@ def main(argv: list[str] | None = None) -> int:
             print(outcome.report.model_dump_json(indent=2))
         else:
             _print_summary(outcome.report)
+            _print_submission_notice(outcome.report, cfg)
             for name, path in (outcome.artifacts or {}).items():
                 print(f"{name}: {path}")
         return 0

@@ -451,6 +451,18 @@ img { max-width: 100%; }
 .toolbar-right { display: flex; flex-wrap: wrap; gap: 8px; }
 .result-toolbar-bottom { margin-top: 18px; }
 
+/* ---------- 提交元信息提示条（F11：幂等复用 / 疑似复用旧图） ---------- */
+
+.submit-notice {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+.submit-notice b { display: block; margin-bottom: 3px; }
+.notice-muted { background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); }
+.notice-warn { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); }
+
 .result-head {
   display: grid;
   gap: 6px;

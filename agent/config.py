@@ -10,6 +10,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 # "合规"所需的最低证据充分度：合规必须建立在"确实看到了"之上（CONTEXT.md 边界准则三）
 DEFAULT_COMPLIANCE_MIN_SUFFICIENCY = 0.70
 
+# 同门店 + 同批照片的幂等窗口（分钟）：窗口内重复提交视为双击/重试，短路复用不消耗模型调用（F11）
+DEFAULT_IDEMPOTENCY_WINDOW_MINUTES = 10.0
+
 
 def _load_dotenv() -> None:
     env_path = PROJECT_ROOT / ".env"
@@ -43,6 +46,7 @@ class Settings:
     confidence_threshold: float = 0.70          # 低于此值 → suspect（T3）
     compliance_min_sufficiency: float = DEFAULT_COMPLIANCE_MIN_SUFFICIENCY  # 低于此值 → 整店结论"无法判断"
     self_consistency_n: int = 1                 # >1 时对高危项做多次采样
+    idempotency_window_minutes: float = DEFAULT_IDEMPOTENCY_WINDOW_MINUTES  # 同店同批照片的幂等窗口
     data_dir: Path = field(default_factory=lambda: PROJECT_ROOT / "data")
     web_dir: Path = field(default_factory=lambda: PROJECT_ROOT / "agent" / "web")
     rules_path: Path = field(default_factory=lambda: PROJECT_ROOT / "agent" / "rules.yaml")
@@ -110,6 +114,8 @@ def get_settings(**overrides) -> Settings:
         compliance_min_sufficiency=_num(os.getenv("COMPLIANCE_MIN_SUFFICIENCY"),
                                         DEFAULT_COMPLIANCE_MIN_SUFFICIENCY),
         self_consistency_n=int(_num(os.getenv("SELF_CONSISTENCY_N"), 1)),
+        idempotency_window_minutes=_num(os.getenv("IDEMPOTENCY_WINDOW_MINUTES"),
+                                        DEFAULT_IDEMPOTENCY_WINDOW_MINUTES),
     )
     settings.font_path = _clean(os.getenv("CJK_FONT")) or find_cjk_font()
     data_dir = _clean(os.getenv("DATA_DIR"))

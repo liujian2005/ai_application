@@ -29,6 +29,9 @@ python -m agent.rules --check --list                     # 校验并列出 31 �
 python -m agent.cli --photos .research/store1.jpg --camera 挂装正面 --store-id SH-0123
 python -m agent.cli --list                               # 历史检查记录
 python -m agent.cli --show <inspection_id>               # 查看某次报告
+#   同一批照片重复提交：同门店 + 10 分钟内 → 幂等复用（不重复消耗模型调用，见 §3 F11）
+#   超出窗口或换门店 → 照常新建记录，并标出"疑似复用旧图/跨店照片"交督导核实
+#   幂等窗口可用 IDEMPOTENCY_WINDOW_MINUTES 调整（0 = 关闭幂等）
 #   网页里直接打开某次结果（便于分享/截图）：http://127.0.0.1:8000/?inspection=<inspection_id>
 python -m pytest -q                                      # 全量测试
 bash scripts/smoke.sh                                    # 冒烟（起服务→检查→报告→错误体）
@@ -50,12 +53,13 @@ agent/                 应用代码（本目录即"一个可运行的 agent"）
   engine.py            ★ 判定引擎：三分离（findings / suspects / cannot_judge）
   report.py            证据裁剪图 + HTML 报告
   pipeline.py          编排与落库
+  pipeline.py          ★ 编排与落库（提交幂等 + 照片复用检测）
   compare.py           ★ 整改闭环：两次检查的前后对照（只读，含整改率口径）
   server.py            HTTP 接口（FastAPI）
   cli.py               命令行入口
   web/                 单页前端（原生 HTML/CSS/JS，零构建）
 eval/                  评测 harness + 种子标注集（n=4，见 eval/README.md）
-tests/                 210 个测试
+tests/                 224 个测试
 scripts/               wizard / demo / smoke
 docs/
   raw/ prd/ adr/ output/

@@ -12,6 +12,17 @@ data/
   reports/<inspection_id>.html     HTML 报告
 ```
 
+`index.jsonl` 每行的字段（**追加写，永不改历史行**）：
+
+| 字段 | 说明 |
+|---|---|
+| `inspection_id` / `store_id` / `store_name` / `submitted_at` / `result` / `provider` / `rules_version` / `evidence_sufficiency` / `summary` | 首版即有：列表展示与整改对照用 |
+| `batch_hash` | **F11 追加**：对 `sorted((camera, photo_sha256))` 做 sha256 —— 顺序无关、机位进键（见 `10-features/F11-提交幂等与照片复用检测.md`） |
+| `photo_hashes` | **F11 追加**：各张照片**原始字节**的 sha256 列表（按上传顺序） |
+
+**向后兼容**：首版写的行（真实 `data/index.jsonl` 里就存在）没有 `batch_hash` / `photo_hashes` 两个键，
+读取侧一律 `row.get(...)` —— 跳过、不报错、不参与幂等与复用判定；空行与 JSON 坏行同样跳过。
+
 **为什么不用数据库**：本期单机、无并发、无多租户，文件式足够且便于评审直接查看产物；
 **代价**：无法支持多实例并发写入与复杂查询；若后续要接入看板，需迁移到 PostgreSQL（迁移点：`index.jsonl` 与 `inspections/*.json` 可直接导入）。
 

@@ -650,6 +650,7 @@
 
     if (txt(r.provider, '') === 'mock') showBanner(true);
 
+    renderSubmitNotice(r);
     renderHead(ctx);
     renderConclusion(ctx);
     renderIssueSection(ctx, 'findings');
@@ -662,6 +663,29 @@
     syncRoleLinks();
     ensureCompare(ctx);
     bindImageFallback(el.viewResult);
+  }
+
+  /* F11：提交元信息提示条（幂等复用 / 疑似复用旧图或跨店照片） */
+
+  function renderSubmitNotice(r) {
+    var dup = txt(r.duplicate_of, '');
+    var reuse = txt(r.photo_reuse_of, '');
+    if (!dup && !reuse) {
+      el.submitNotice.hidden = true;
+      el.submitNotice.className = 'submit-notice';
+      el.submitNotice.innerHTML = '';
+      return;
+    }
+    el.submitNotice.hidden = false;
+    if (dup) {
+      el.submitNotice.className = 'submit-notice notice-muted';
+      el.submitNotice.innerHTML = '<b>重复提交</b>本次提交与 ' + esc(dup) +
+        ' 内容相同，已复用该记录，未重复消耗模型调用。';
+    } else {
+      el.submitNotice.className = 'submit-notice notice-warn';
+      el.submitNotice.innerHTML = '<b>疑似复用照片</b>本批照片与 ' + esc(reuse) +
+        ' 完全相同：疑似复用旧图或跨店复用照片，请督导核实。';
+    }
   }
 
   function renderHead(ctx) {
@@ -1416,6 +1440,7 @@
     el.countPhotos = document.getElementById('count-photos');
     el.listPhotos = document.getElementById('list-photos');
     el.roleIntro = document.getElementById('role-intro');
+    el.submitNotice = document.getElementById('submit-notice');
     el.suspectReview = document.getElementById('suspect-review');
     el.secCompare = document.getElementById('sec-compare');
     el.countCompare = document.getElementById('count-compare');
