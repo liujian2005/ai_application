@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from .compare import compare
 from .config import get_settings
 from .contract import ENGINE_VERSION
 from .pipeline import (
@@ -157,6 +158,14 @@ async def inspections(limit: int = 20) -> dict:
 @app.get("/api/inspections/{inspection_id}")
 async def inspection_detail(inspection_id: str) -> dict:
     return load_inspection(inspection_id, cfg=settings).model_dump(mode="json")
+
+
+@app.get("/api/inspections/{before_id}/compare/{after_id}")
+async def inspection_compare(before_id: str, after_id: str) -> dict:
+    """整改闭环：同一门店两次检查的前后对照（只读，不落库）。口径见 F10。"""
+    before = load_inspection(before_id, cfg=settings)
+    after = load_inspection(after_id, cfg=settings)
+    return compare(before, after)
 
 
 @app.get("/api/inspections/{inspection_id}/report.html")

@@ -3,6 +3,7 @@
     python -m agent.cli --photos .research/store1.jpg --camera 挂装正面 --store-id SH-0123
     python -m agent.cli --check-rules
     python -m agent.cli --serve --port 8000
+    python -m agent.cli --compare <前一次 inspection_id> [--after <复拍 inspection_id>] [--out 对照.md]
 """
 from __future__ import annotations
 
@@ -10,8 +11,10 @@ import argparse
 import glob
 import json
 import sys
+from datetime import datetime
 from pathlib import Path
 
+from .compare import compare, render_markdown
 from .config import get_settings
 from .pipeline import (
     PipelineError,
@@ -47,6 +50,33 @@ def _camera_map(raw: str | None, files: list[Path]) -> dict[str, str]:
         if name and camera:
             mapping[name] = camera
     return mapping
+
+
+def _timestamp(text: str | None) -> datetime:
+    try:
+        return datetime.fromisoformat(str(text))
+    except (TypeError, ValueError):
+        return datetime.min
+
+
+def _pick_after(before, cfg) -> str:
+    """自动挑复拍：同门店、提交时间晚于 before 的**最近一次**；找不到就列出该门店现有记录。"""
+    rows = list_inspections(limit=1000, cfg=cfg)
+    store = (before.store_id or "").strip()
+    same_store = [row for row in rows if (row.get("store_id") or "").strip() == store]
+    later = [row for row in same_store
+             if _timestamp(row.get("submitted_at")) > _timestamp(before.submitted_at)]
+    if not later:
+        listed = "\n".join(
+            f"    - {row.get('inspection_id')}  {row.get('submitted_at', '')}  {row.get('result', '')}"
+            for row in same_store
+        ) or "    （该门店暂无其他记录）"
+        raise PipelineError(
+            "NOT_FOUND",
+            f"门店 {store or '（未填编号）'} 没有晚于 {before.inspection_id}"
+            f"（{before.submitted_at}）的复拍记录，请用 --after 指定。该门店现有记录：\n{listed}")
+    later.sort(key=lambda row: _timestamp(row.get("submitted_at")))
+    return later[0]["inspection_id"]
 
 
 def _print_summary(report) -> None:
@@ -99,6 +129,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--json", action="store_true", help="stdout 打印完整报告 JSON")
     parser.add_argument("--list", action="store_true", help="列出历史检查记录")
     parser.add_argument("--show", default=None, help="显示某次检查记录（inspection_id）")
+    parser.add_argument("--compare", default=None, metavar="BEFORE_ID",
+                        help="整改前后对照：前一次检查的 inspection_id")
+    parser.add_argument("--after", default=None, metavar="AFTER_ID",
+                        help="对照用复拍报告的 inspection_id；缺省自动选同门店最近一次复拍")
+    parser.add_argument("--out", default=None, metavar="PATH.md",
+                        help="把对照报告同时写入该 Markdown 文件（默认只打到 stdout）")
     parser.add_argument("--check-rules", action="store_true", help="校验规则库")
     parser.add_argument("--serve", action="store_true", help="启动 HTTP 服务")
     parser.add_argument("--host", default="127.0.0.1")
@@ -141,6 +177,16 @@ def main(argv: list[str] | None = None) -> int:
                   if args.json else "")
             if not args.json:
                 _print_summary(report)
+            return 0
+
+        if args.compare:
+            before = load_inspection(args.compare, cfg=cfg)
+            after_id = args.after or _pick_after(before, cfg)
+            markdown = render_markdown(compare(before, load_inspection(after_id, cfg=cfg)))
+            print(markdown)
+            if args.out:
+                Path(args.out).write_text(markdown, encoding="utf-8")
+                print(f"[OK] 对照报告已写入 {args.out}", file=sys.stderr)
             return 0
 
         if not args.photos:

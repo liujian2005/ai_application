@@ -50,11 +50,12 @@ agent/                 应用代码（本目录即"一个可运行的 agent"）
   engine.py            ★ 判定引擎：三分离（findings / suspects / cannot_judge）
   report.py            证据裁剪图 + HTML 报告
   pipeline.py          编排与落库
+  compare.py           ★ 整改闭环：两次检查的前后对照（只读，含整改率口径）
   server.py            HTTP 接口（FastAPI）
   cli.py               命令行入口
   web/                 单页前端（原生 HTML/CSS/JS，零构建）
 eval/                  评测 harness + 种子标注集（n=4，见 eval/README.md）
-tests/                 182 个测试
+tests/                 210 个测试
 scripts/               wizard / demo / smoke
 docs/
   raw/ prd/ adr/ output/
@@ -66,7 +67,7 @@ data/                  ⚠ 运行产物（已被 .gitignore 忽略；可随时�
 | 目录 / 文件 | 是什么 | 删了会怎样 |
 |---|---|---|
 | `agent/` | 应用代码：规则库、质量门控、判定引擎、VLM 客户端、HTTP、前端 | **不能删**，项目本体 |
-| `tests/` | 182 个测试 | 不能删（质量闸门） |
+| `tests/` | 210 个测试 | 不能删（质量闸门） |
 | `scripts/` | `wizard.sh` 配 Key 向导 / `demo.sh` 演示 / `smoke.sh` 冒烟 | 不能删 |
 | `eval/` | 评测 harness + 种子标注集 + 合成退化集脚本 | 不能删；其中 `eval/synth/images/`（28MB）**可删**，`python eval/synth/generate.py` 一条命令再生 |
 | `docs/` | `prd`（规格）`adr`（决策）`raw`（输入）`output`（验证与决策留档） | 不能删——**评审看的就是这里**；`output/archive/` 是 v1.0 时期的历史截图 |
@@ -91,6 +92,18 @@ data/                  ⚠ 运行产物（已被 .gitignore 忽略；可随时�
 | 5 严重程度 | `findings[].severity` | **由规则库决定**，模型无权修改；高/中/低三级 |
 | 6 整改建议 | `remediation` + `suggested_deadline` | 规则模板 + 现场参数；期限按严重度（高 1 天/中 3 天/低 7 天） |
 | 7 无法判断 | `cannot_judge[]`（T1/T2）+ `suspects[]`（T3） | 必带原因与动作（补拍 / 人工），**不计入门店扣分** |
+
+**交付后扩展（F10）· 整改闭环——复拍再判**：同一门店的两次检查按 `rule_id` 逐条对照，产出
+**已整改 / 未整改（含逾期天数）/ 补拍后新可判 / 新增问题 / 仍判不了 / 疑似（不计入）/ 不可比** 的前后对照，
+并算出**整改率**与**补拍后新可判率**（分子分母逐字写清：`docs/prd/10-features/F10-整改闭环与复拍核验.md`）：
+
+```bash
+python -m agent.cli --compare <前一次 inspection_id> [--after <复拍 inspection_id>] [--out 对照.md]
+# 接口（P1 前端用）：GET /api/inspections/{before_id}/compare/{after_id}
+```
+
+纯只读分析：不重新判图、不引入工单状态；**机位不同不许宣布"已整改"**，跨门店两个率都不硬算
+（`closure_metrics.metrics_reliable` 会标出这两个率能否当结论用）。
 
 **"无法判断"的三种触发**（ADR-0004）：
 
@@ -146,7 +159,7 @@ meta:
 | 闸门 | 命令 | 结果 |
 |---|---|---|
 | 编译 | `python -m compileall agent eval tests` | 通过 |
-| 测试 | `python -m pytest -q` | **182 passed** |
+| 测试 | `python -m pytest -q` | **210 passed** |
 | 规则库 | `python -m agent.rules --check` | 31 条 = 门控 4 + 检查项 27（6 类齐全） |
 | 冒烟 | `bash scripts/smoke.sh` | **9 通过 / 0 失败**（health/rules/inspect/证据图/HTML 报告/错误体/404/防穿越） |
 | 真实素材 | `bash scripts/demo.sh` | 4 张真实店铺照片跑通：2 条 CV 问题 + 23 条无法判断 + 证据图落盘 |
