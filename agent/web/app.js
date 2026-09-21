@@ -91,10 +91,53 @@
     reportHtml: function (id) { return '/api/inspections/' + encodeURIComponent(id) + '/report.html'; },
     media: function (inspectionId, filename) {
       return '/media/' + encodeURIComponent(inspectionId) + '/' + encodeURIComponent(filename);
+    },
+    inspections: function (limit) { return '/api/inspections?limit=' + encodeURIComponent(limit || 50); },
+    compare: function (beforeId, afterId) {
+      return '/api/inspections/' + encodeURIComponent(beforeId) + '/compare/' + encodeURIComponent(afterId);
     }
   };
 
-  var state = { slots: [], report: null, demo: false, submitting: false, uid: 0, tick: null, t0: 0 };
+  /* ---------- 角色视图（P1：门店端 / 督导端） ---------- */
+
+  var ROLE_INTRO = '这是本次陈列检查的结果：下面列出需要您整改的问题、对应的检查标准，' +
+    '以及需要补拍的照片。按提示整改并重拍后重新提交即可。';
+  var P2_NOTICE = '该动作需后端工单状态支持（P2，需业务输入）。' +
+    '本期只做界面占位：不会改动这份结论，也不会写回任何数据。';
+  var REVIEW_LABEL = { confirm: '确认问题', reject: '驳回（选原因）' };
+
+  // compare 的状态枚举 → 中文（前端只做翻译，不做判定）
+  var STATE_CN = {
+    finding: '问题',
+    suspect: '疑似',
+    clear: '无问题',
+    cannot_retake: '判不了（需补拍）',
+    cannot_human: '判不了（需人工）',
+    not_covered: '本轮未覆盖'
+  };
+
+  var COMPARE_GROUPS = [
+    { key: 'resolved', label: '已整改', tone: 'ok',
+      hint: '前一轮判为问题、复拍未再报出该问题。机位对不上时不会算作已整改。' },
+    { key: 'still_open', label: '未整改', tone: 'bad',
+      hint: '复拍仍报出同一问题（未整改或复发）；逾期项标红并显示逾期天数。' },
+    { key: 'newly_judged', label: '补拍后新可判', tone: 'info',
+      hint: '前一轮因照片问题／需人工而判不了，补拍后终于给出确定结论。' },
+    { key: 'new_issues', label: '新增问题', tone: 'bad',
+      hint: '上一轮未见、本轮新报出的问题。' },
+    { key: 'still_unknown', label: '仍判不了', tone: 'unknown',
+      hint: '复拍后仍然判不了（照片问题需继续补拍，或仍需人工确认）。' },
+    { key: 'suspect_involved', label: '疑似（未确认，不计入）', tone: 'unknown',
+      hint: '任一环节为疑似即归此类：督导确认前不算门店问题，也不进整改率分母。' },
+    { key: 'not_comparable', label: '不可比', tone: 'unknown',
+      hint: '机位对不上、规则不在当前规则库、或判定表未覆盖的组合；不计入整改率。' }
+  ];
+
+  var state = {
+    slots: [], report: null, demo: false, submitting: false, uid: 0, tick: null, t0: 0,
+    role: '',
+    compare: { watching: null, items: [], selected: '', data: null, status: 'idle', error: '' }
+  };
   var el = {};
 
   /* ---------- 渲染工具（容错：任何字段缺失都不抛异常） ---------- */
@@ -109,6 +152,8 @@
   }
 
   function num(v) {
+    // null / 空串一律视为"没有这个数"，不能落到 Number(null)=0（否则 null 率会显示成 0%）
+    if (v === null || v === undefined || v === '') return null;
     var n = Number(v);
     return Number.isFinite(n) ? n : null;
   }
@@ -321,6 +366,65 @@
   function hideBusy() {
     var node = document.getElementById('busy-bar');
     if (node) node.hidden = true;
+  }
+
+  /* ---------- 角色切换（?role=store | ?role=supervisor，可与 ?inspection= 组合） ---------- */
+
+  function normalizeRole(role) {
+    return (role === 'store' || role === 'supervisor') ? role : '';
+  }
+
+  function currentQuery(overrides) {
+    var params = new URLSearchParams(window.location.search);
+    Object.keys(overrides || {}).forEach(function (key) {
+      var value = overrides[key];
+      if (value === null || value === undefined || value === '') params.delete(key);
+      else params.set(key, value);
+    });
+    var query = params.toString();
+    return query ? '?' + query : '';
+  }
+
+  function syncRoleLinks() {
+    Array.prototype.forEach.call(document.querySelectorAll('#role-switch .role-link'), function (link) {
+      var role = normalizeRole(link.getAttribute('data-role'));
+      link.setAttribute('href', currentQuery({ role: role }) || window.location.pathname);
+      link.classList.toggle('is-active', role === state.role);
+      if (role === state.role) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+    el.btnDemo.hidden = state.role === 'store';
+    el.roleIntro.hidden = state.role !== 'store';
+    el.roleIntro.textContent = state.role === 'store' ? ROLE_INTRO : '';
+  }
+
+  function setRole(role, opts) {
+    state.role = normalizeRole(role);
+    document.body.classList.toggle('role-store', state.role === 'store');
+    document.body.classList.toggle('role-supervisor', state.role === 'supervisor');
+    if (!(opts && opts.skipUrl)) {
+      try { history.replaceState(null, '', currentQuery({ role: state.role }) || window.location.pathname); } catch (e) { /* 忽略 */ }
+    }
+    syncRoleLinks();
+    if (!(opts && opts.skipRender) && state.report) {
+      try {
+        renderReport(state.report);
+      } catch (err) {
+        if (window.console) window.console.error(err);
+        showBootError('切换角色后重新渲染出现异常：' + ((err && err.message) || '未知错误'));
+      }
+    }
+  }
+
+  function openModal(title, text) {
+    el.modalTitle.textContent = txt(title, '提示');
+    el.modalText.textContent = txt(text, '');
+    el.modal.hidden = false;
+    el.modalClose.focus();
+  }
+
+  function closeModal() {
+    el.modal.hidden = true;
   }
 
   /* ---------- 视图 A：拍摄引导 / 上传 ---------- */
@@ -550,10 +654,13 @@
     renderConclusion(ctx);
     renderIssueSection(ctx, 'findings');
     renderIssueSection(ctx, 'suspects');
+    renderSuspectReview(ctx);
     renderCannotJudge(ctx);
     renderQuality(ctx);
     renderDisclaimer(ctx);
     syncActions();
+    syncRoleLinks();
+    ensureCompare(ctx);
     bindImageFallback(el.viewResult);
   }
 
@@ -588,6 +695,7 @@
       ['疑似', 'suspects', 'cannot-text'],
       ['无法判断', 'cannot_judge', 'cannot-text']
     ];
+    if (state.role === 'store') cells = cells.filter(function (c) { return c[1] !== 'suspects'; });
     var judged = num(summary.judged_rules);
     var total = num(summary.total_rules);
 
@@ -670,7 +778,7 @@
       esc(txt(o.standard, '后端未提供标准原文')) +
       (o.rule_id ? '<span class="rule-id">' + esc(o.rule_id) + '</span>' : '') +
       '</span></div>');
-    if (o.source) {
+    if (o.source && state.role !== 'store') {
       meta.push('<div class="meta-item"><span class="meta-key">标准溯源</span><span class="meta-val">' + esc(o.source) + '</span></div>');
     }
     meta.push('<div class="meta-item"><span class="meta-key">问题区域</span><span class="meta-val">' +
@@ -681,10 +789,21 @@
       esc(txt(o.remediation, '后端未提供整改建议')) + '</span></div>');
     meta.push('<div class="meta-item"><span class="meta-key">建议期限</span><span class="meta-val">' +
       esc(txt(o.suggested_deadline, '后端未给出期限')) + '</span></div>');
-    if (conf !== null || o.method) {
+    if ((conf !== null || o.method) && state.role !== 'store') {
       meta.push('<div class="meta-item"><span class="meta-key">判定依据</span><span class="meta-val">' +
         [conf !== null ? '置信度 ' + Math.round(conf * 100) + '%' : '', o.method ? '方式 ' + esc(o.method) : '']
           .filter(Boolean).join(' · ') + '</span></div>');
+    }
+
+    var review = '';
+    if (kind === 'suspect' && state.role === 'supervisor') {
+      review = '<div class="review-actions">' +
+        '<button type="button" class="btn btn-sm" data-review="confirm" data-rule="' + esc(txt(o.rule_id, '')) + '">' +
+        esc(REVIEW_LABEL.confirm) + '</button>' +
+        '<button type="button" class="btn btn-sm" data-review="reject" data-rule="' + esc(txt(o.rule_id, '')) + '">' +
+        esc(REVIEW_LABEL.reject) + '</button>' +
+        '<span class="review-hint">处置需后端工单支持，本期为界面占位</span>' +
+        '</div>';
     }
 
     return '<article class="issue-card ' + sevCls + (kind === 'suspect' ? ' is-suspect' : '') + '">' +
@@ -698,7 +817,21 @@
       '<p class="issue-issue">' + esc(txt(o.issue, '后端未提供问题描述')) + '</p>' +
       evidenceBlock(ctx, o) +
       '<div class="meta-list">' + meta.join('') + '</div>' +
+      review +
       '</article>';
+  }
+
+  function renderSuspectReview(ctx) {
+    var list = arr(ctx.report.suspects);
+    if (state.role !== 'supervisor') {
+      el.suspectReview.hidden = true;
+      el.suspectReview.textContent = '';
+      return;
+    }
+    el.suspectReview.hidden = false;
+    el.suspectReview.textContent = list.length
+      ? '待督导确认 ' + list.length + ' 条，确认前不计入门店问题（也不进整改率分母）。'
+      : '本批次没有疑似项，无需复核。';
   }
 
   function renderIssueSection(ctx, key) {
@@ -707,6 +840,13 @@
     var section = isFindings ? el.secFindings : el.secSuspects;
     var container = isFindings ? el.listFindings : el.listSuspects;
     var counter = isFindings ? el.countFindings : el.countSuspects;
+
+    // 门店端不显示疑似：督导确认前不算门店问题（F10「疑似不计分」）
+    if (!isFindings && state.role === 'store') {
+      section.hidden = true;
+      container.innerHTML = '';
+      return;
+    }
 
     if (!list.length) {
       container.innerHTML = '';
@@ -909,6 +1049,295 @@
     showView('upload');
   }
 
+  /* ---------- 督导端：整改对照面板（F10，只读渲染 compare 的 JSON） ---------- */
+
+  function tsValue(v) {
+    var s = txt(v, '');
+    if (!s) return null;
+    var t = Date.parse(s);
+    return Number.isFinite(t) ? t : null;
+  }
+
+  function stateText(value) {
+    return STATE_CN[value] || txt(value, '未标注');
+  }
+
+  function ensureCompare(ctx) {
+    var currentId = txt(ctx.report.inspection_id, '');
+
+    if (state.role !== 'supervisor') {
+      el.secCompare.hidden = true;
+      return;
+    }
+    el.secCompare.hidden = false;
+
+    if (state.compare.watching === currentId && state.compare.status !== 'idle') {
+      renderCompare(ctx);
+      return;
+    }
+    state.compare = { watching: currentId, items: [], selected: '', data: null, status: 'idle', error: '' };
+
+    if (state.demo) {
+      state.compare.status = 'demo';
+      renderCompare(ctx);
+      return;
+    }
+    if (!currentId) {
+      state.compare.status = 'error';
+      state.compare.error = '这份报告缺少 inspection_id，无法筛选同门店的复拍记录。';
+      renderCompare(ctx);
+      return;
+    }
+
+    state.compare.status = 'loading-list';
+    renderCompare(ctx);
+
+    fetch(API.inspections(50), { cache: 'no-store', headers: { 'Accept': 'application/json' } })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var storeId = txt(ctx.report.store_id, '');
+        var base = tsValue(ctx.report.submitted_at);
+        var candidates = arr(data && data.items).filter(function (item) {
+          if (!item) return false;
+          if (txt(item.inspection_id, '') === currentId) return false;
+          if (txt(item.store_id, '') !== storeId) return false;
+          var stamp = tsValue(item.submitted_at);
+          if (base === null || stamp === null) return true;   // 时间解析不了就不过滤，顺序问题交给后端 warning
+          return stamp > base;
+        }).sort(function (a, b) {
+          return (tsValue(b.submitted_at) || 0) - (tsValue(a.submitted_at) || 0);   // 最近一次复拍排在最前
+        });
+
+        state.compare.items = candidates;
+        if (!candidates.length) {
+          state.compare.status = 'empty';
+          renderCompare(ctx);
+          return;
+        }
+        state.compare.selected = txt(candidates[0].inspection_id, '');
+        loadCompare({ report: ctx.report });
+      })
+      .catch(function (err) {
+        state.compare.status = 'error';
+        state.compare.error = '读取同门店历史记录失败：' + ((err && err.message) || '未知错误');
+        renderCompare(ctx);
+      });
+  }
+
+  function loadCompare(ctx) {
+    var before = txt(ctx.report && ctx.report.inspection_id, '');
+    var after = state.compare.selected;
+    if (!before || !after) return;
+
+    state.compare.status = 'loading-compare';
+    state.compare.data = null;
+    state.compare.error = '';
+    renderCompare(ctx);
+
+    fetch(API.compare(before, after), { cache: 'no-store', headers: { 'Accept': 'application/json' } })
+      .then(function (res) {
+        if (!res.ok) return errorMessage(res).then(function (msg) { throw new Error(msg); });
+        return res.json();
+      })
+      .then(function (data) {
+        state.compare.data = (data && typeof data === 'object') ? data : {};
+        state.compare.status = 'ready';
+        renderCompare(ctx);
+      })
+      .catch(function (err) {
+        state.compare.status = 'error';
+        state.compare.error = '对照失败：' + ((err && err.message) || '未知错误');
+        renderCompare(ctx);
+      });
+  }
+
+  function renderCompare(ctx) {
+    var c = state.compare;
+
+    if (c.items.length) {
+      el.compareControls.innerHTML =
+        '<label class="visually-hidden" for="compare-after">选择复拍记录</label>' +
+        '<select class="select" id="compare-after">' +
+        c.items.map(function (item) {
+          var id = txt(item.inspection_id, '');
+          var label = fmtDateTime(item.submitted_at) + ' · ' + txt(item.result, '未给出结论') + ' · ' + id;
+          return '<option value="' + esc(id) + '"' + (id === c.selected ? ' selected' : '') + '>' + esc(label) + '</option>';
+        }).join('') +
+        '</select>' +
+        '<span class="compare-hint">同门店可选复拍 ' + c.items.length + ' 条（默认取最近一次）</span>';
+    } else {
+      el.compareControls.innerHTML = '';
+    }
+
+    if (c.status === 'demo') {
+      el.countCompare.textContent = '';
+      el.compareBody.innerHTML = '<p class="compare-status">离线演示模式无法对照（需要后端）：' +
+        '整改对照要读同一门店的历史检查记录，演示数据里只有一份报告。' +
+        '启动后端后访问 <code>?inspection=&lt;编号&gt;&amp;role=supervisor</code> 即可对照。</p>';
+      return;
+    }
+    if (c.status === 'loading-list' || c.status === 'loading-compare') {
+      el.countCompare.textContent = '';
+      el.compareBody.innerHTML = '<p class="compare-status is-loading">' +
+        (c.status === 'loading-list' ? '正在读取同门店的历史记录…' : '正在对照两份报告…') + '</p>';
+      return;
+    }
+    if (c.status === 'empty') {
+      el.countCompare.textContent = '';
+      el.compareBody.innerHTML = '<p class="compare-status">该门店暂无复拍记录；先按「请补拍」提交一次再来对照。</p>';
+      return;
+    }
+    if (c.status === 'error') {
+      el.countCompare.textContent = '';
+      el.compareBody.innerHTML = '<p class="compare-status is-error">' + esc(c.error || '对照失败') + '</p>';
+      return;
+    }
+    if (c.status !== 'ready' || !c.data) {
+      el.countCompare.textContent = '';
+      el.compareBody.innerHTML = '<p class="compare-status">尚未对照：选择一条复拍记录后查看结果。</p>';
+      return;
+    }
+
+    var cmp = c.data;
+    el.countCompare.textContent = txt(cmp.store_id, '') ? '门店 ' + txt(cmp.store_id, '') : '';
+    el.compareBody.innerHTML = compareOverviewHtml(cmp) + compareMetricsHtml(cmp) +
+      compareWarningsHtml(cmp) + compareGroupsHtml(cmp);
+  }
+
+  function compareNum3(summary, key) {
+    return txt(summary && summary[key], '—');
+  }
+
+  function compareOverviewHtml(cmp) {
+    var before = (cmp.before && typeof cmp.before === 'object') ? cmp.before : {};
+    var after = (cmp.after && typeof cmp.after === 'object') ? cmp.after : {};
+    var bs = (before.summary && typeof before.summary === 'object') ? before.summary : {};
+    var as = (after.summary && typeof after.summary === 'object') ? after.summary : {};
+
+    function verdict(side) {
+      var result = txt(side.result, '');
+      var cls = result === '合规' ? 'cmp-ok' : (result === '不合规' ? 'cmp-bad' : 'cmp-unknown');
+      return '<span class="cmp-verdict ' + cls + '">' + esc(result || '未给出结论') + '</span>';
+    }
+    function sufficiency(side) {
+      var value = num(side.evidence_sufficiency);
+      return value === null ? '未提供' : Math.round(Math.max(0, Math.min(1, value)) * 100) + '%';
+    }
+    function levels(summary) {
+      return compareNum3(summary, 'high') + ' / ' + compareNum3(summary, 'medium') + ' / ' + compareNum3(summary, 'low');
+    }
+
+    var rows = [
+      ['检查编号', '<span class="rule-id">' + esc(txt(before.inspection_id, '未提供')) + '</span>',
+        '<span class="rule-id">' + esc(txt(after.inspection_id, '未提供')) + '</span>'],
+      ['提交时间', esc(fmtDateTime(before.submitted_at)), esc(fmtDateTime(after.submitted_at))],
+      ['结论', verdict(before), verdict(after)],
+      ['高 / 中 / 低', esc(levels(bs)), esc(levels(as))],
+      ['疑似', esc(compareNum3(bs, 'suspects')), esc(compareNum3(as, 'suspects'))],
+      ['无法判断', esc(compareNum3(bs, 'cannot_judge')), esc(compareNum3(as, 'cannot_judge'))],
+      ['证据充分度', esc(sufficiency(before)), esc(sufficiency(after))],
+      ['机位', esc(arr(before.cameras).join('、') || '—'), esc(arr(after.cameras).join('、') || '—')],
+      ['判定来源', esc(providerText(before.provider)), esc(providerText(after.provider))],
+      ['规则库版本', esc(txt(before.rules_version, '未提供')), esc(txt(after.rules_version, '未提供'))]
+    ];
+
+    return '<table class="compare-overview"><thead><tr><th>项</th><th>整改前</th><th>复拍后</th></tr></thead><tbody>' +
+      rows.map(function (row) {
+        return '<tr><td>' + esc(row[0]) + '</td><td>' + row[1] + '</td><td>' + row[2] + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  function compareRateRow(label, numerator, denominator, rate, zeroHint, flag, crossStore) {
+    var total = num(denominator);
+    var part = num(numerator);
+    var value = num(rate);
+    var body;
+    if (value === null) {
+      var why = crossStore ? '跨门店不计算' : (total ? '率未计算' : zeroHint);
+      body = '<span class="metric-none">无对照样本</span>' +
+        '<span class="metric-formula">（' + esc(why) + '）</span>';
+    } else {
+      body = '<span class="metric-value">' + esc(part === null ? '—' : part) + ' / ' +
+        esc(total === null ? '—' : total) + ' = ' + Math.round(value * 100) + '%</span>';
+    }
+    return '<div class="metric-row"><span class="metric-label">' + esc(label) + '</span>' + body + flag + '</div>';
+  }
+
+  function compareMetricsHtml(cmp) {
+    var metrics = (cmp.closure_metrics && typeof cmp.closure_metrics === 'object') ? cmp.closure_metrics : {};
+    var counts = (cmp.counts && typeof cmp.counts === 'object') ? cmp.counts : {};
+    var crossStore = cmp.same_store === false;
+    var reliable = metrics.metrics_reliable === false;
+    var flag = reliable ? '<span class="metric-flag">⚠ 不可作为结论</span>' : '';
+
+    var resolutionRate = num(metrics.resolution_rate);
+    if (resolutionRate === null) resolutionRate = num(counts.resolution_rate);
+
+    var rows = [
+      compareRateRow('整改率', counts.resolved, metrics.resolution_denominator, resolutionRate,
+        '前一轮没有可对照的问题项', flag, crossStore),
+      compareRateRow('补拍后新可判率', counts.newly_judged, metrics.newly_judged_denominator, metrics.newly_judged_rate,
+        '前一轮没有判不了的项', flag, crossStore)
+    ];
+
+    return '<div class="metric-card">' + rows.join('') +
+      '<p class="metric-formula">整改率 = resolved / (resolved + still_open)；' +
+      '补拍后新可判率 = newly_judged / 前一轮 cannot_*（不能当准确率看）。' +
+      '逾期未整改 ' + esc(txt(metrics.overdue_count, '0')) + ' 条。</p>' +
+      '</div>';
+  }
+
+  function compareWarningsHtml(cmp) {
+    var warnings = arr(cmp.warnings);
+    if (!warnings.length) return '';
+    return '<div class="compare-warnings">' + warnings.map(function (warning) {
+      return '<p class="compare-warning">⚠ ' + esc(txt(warning, '')) + '</p>';
+    }).join('') + '</div>';
+  }
+
+  function compareItemHtml(item, tone) {
+    var o = (item && typeof item === 'object') ? item : {};
+    var sev = txt(o.severity, '');
+    var tagCls = SEVERITY_TAG_CLASS[sev] || 'sev-tag-unknown';
+    var overdue = o.overdue === true;
+    var overdueDays = num(o.overdue_days);
+
+    var meta = ['<span>' + esc(stateText(o.before_state)) + ' → ' + esc(stateText(o.after_state)) + '</span>'];
+    if (o.region_before || o.region_after) {
+      meta.push('<span>区域 ' + esc(txt(o.region_before, '—')) + ' → ' + esc(txt(o.region_after, '—')) + '</span>');
+    }
+    if (o.deadline) meta.push('<span>期限 ' + esc(o.deadline) + '</span>');
+
+    return '<article class="cmp-item is-' + esc(tone) + (overdue ? ' is-overdue' : '') + '">' +
+      '<div class="cmp-head">' +
+      (sev ? '<span class="sev-tag ' + tagCls + '">' + esc(sev) + '</span>' : '') +
+      (o.rule_id ? '<span class="rule-id">' + esc(o.rule_id) + '</span>' : '') +
+      (o.category ? '<span class="badge badge-cat">' + esc(o.category) + '</span>' : '') +
+      (overdue ? '<span class="cmp-overdue-tag">逾期' + (overdueDays === null ? '' : ' ' + overdueDays + ' 天') + '</span>' : '') +
+      '<span class="cmp-title">' + esc(txt(o.title, txt(o.rule_id, '未命名检查项'))) + '</span>' +
+      '</div>' +
+      '<div class="cmp-meta">' + meta.join('') + '</div>' +
+      '<p class="cmp-note">' + esc(txt(o.note, '—')) + '</p>' +
+      '</article>';
+  }
+
+  function compareGroupsHtml(cmp) {
+    return COMPARE_GROUPS.map(function (group) {
+      var items = arr(cmp[group.key]);
+      var body = items.length
+        ? '<div class="cmp-list">' + items.map(function (item) { return compareItemHtml(item, group.tone); }).join('') + '</div>'
+        : '<p class="compare-status">（无）</p>';
+      return '<div class="cmp-group">' +
+        '<h3 class="cmp-group-title"><span class="cmp-group-dot dot-' + esc(group.tone) + '" aria-hidden="true"></span>' +
+        esc(group.label) + '<span class="section-count">' + items.length + ' 条</span></h3>' +
+        '<p class="cmp-group-hint">' + esc(group.hint) + '</p>' + body +
+        '</div>';
+    }).join('');
+  }
+
   /* ---------- 演示模式（离线自检） ---------- */
 
   function loadDemoReport() {
@@ -986,6 +1415,16 @@
     el.secPhotos = document.getElementById('sec-photos');
     el.countPhotos = document.getElementById('count-photos');
     el.listPhotos = document.getElementById('list-photos');
+    el.roleIntro = document.getElementById('role-intro');
+    el.suspectReview = document.getElementById('suspect-review');
+    el.secCompare = document.getElementById('sec-compare');
+    el.countCompare = document.getElementById('count-compare');
+    el.compareControls = document.getElementById('compare-controls');
+    el.compareBody = document.getElementById('compare-body');
+    el.modal = document.getElementById('modal');
+    el.modalTitle = document.getElementById('modal-title');
+    el.modalText = document.getElementById('modal-text');
+    el.modalClose = document.getElementById('modal-close');
   }
 
   function bindEvents() {
@@ -1057,6 +1496,38 @@
     el.btnDownload.addEventListener('click', downloadJson);
     el.btnReport.addEventListener('click', openHtmlReport);
 
+    Array.prototype.forEach.call(document.querySelectorAll('#role-switch .role-link'), function (link) {
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        setRole(link.getAttribute('data-role'));
+      });
+    });
+
+    // 疑似处置入口：本期只弹说明，不改任何状态、不写回数据
+    el.viewResult.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-review]');
+      if (!btn) return;
+      var kind = btn.getAttribute('data-review');
+      var ruleId = txt(btn.getAttribute('data-rule'), '');
+      openModal('处置入口（P2 占位）',
+        '「' + txt(REVIEW_LABEL[kind], '处置') + '」' + (ruleId ? '（' + ruleId + '）' : '') + '：' + P2_NOTICE);
+    });
+
+    el.compareControls.addEventListener('change', function (e) {
+      var select = e.target.closest('#compare-after');
+      if (!select) return;
+      state.compare.selected = select.value;
+      loadCompare({ report: state.report });
+    });
+
+    el.modalClose.addEventListener('click', closeModal);
+    el.modal.addEventListener('click', function (e) {
+      if (e.target === el.modal) closeModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !el.modal.hidden) closeModal();
+    });
+
     window.addEventListener('error', function (e) {
       showBootError('页面出现异常：' + ((e && e.message) || '未知错误'));
     });
@@ -1094,10 +1565,13 @@
     renderGuide();
     renderSlots();
     bindEvents();
-    checkHealth();
 
     var params = new URLSearchParams(window.location.search);
     var inspection = params.get('inspection');
+    // 角色先落地再渲染，避免先按默认视角画一遍
+    setRole(params.get('role'), { skipUrl: true, skipRender: true });
+    checkHealth();
+
     if (params.get('demo') === '1') {
       loadDemoReport();
     } else if (inspection) {

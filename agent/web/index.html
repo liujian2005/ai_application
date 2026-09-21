@@ -26,6 +26,11 @@
       </span>
     </div>
     <div class="topbar-actions">
+      <nav class="role-switch" id="role-switch" aria-label="角色视图">
+        <a class="role-link" data-role="" href="?">默认</a>
+        <a class="role-link" data-role="store" href="?role=store">门店端</a>
+        <a class="role-link" data-role="supervisor" href="?role=supervisor">督导端</a>
+      </nav>
       <button type="button" id="btn-demo" class="btn btn-ghost btn-sm">演示数据</button>
     </div>
   </div>
@@ -99,6 +104,8 @@
       </div>
     </div>
 
+    <p id="role-intro" class="role-intro" hidden></p>
+
     <div id="result-head" class="result-head"></div>
     <div id="result-conclusion"></div>
 
@@ -111,7 +118,18 @@
     <section class="result-section" id="sec-suspects" hidden>
       <h2 class="section-title">疑似问题<span class="section-count" id="count-suspects"></span></h2>
       <p class="section-note">模型置信度不足，<strong>需督导确认后</strong>才成立；不参与门店计分。</p>
+      <p class="suspect-review" id="suspect-review" hidden></p>
       <div id="list-suspects" class="cards"></div>
+    </section>
+
+    <section class="result-section" id="sec-compare" hidden>
+      <h2 class="section-title">整改对照（复拍核验）<span class="section-count" id="count-compare"></span></h2>
+      <p class="section-note">
+        与<strong>同一门店</strong>的复拍记录逐条对照：哪些问题已整改、哪些还在、哪些补拍后终于可判。
+        只读分析，不重新判图、不改动任何历史结论。
+      </p>
+      <div id="compare-controls" class="compare-controls"></div>
+      <div id="compare-body" class="compare-body"></div>
     </section>
 
     <section class="result-section" id="sec-cannot" hidden>
@@ -138,6 +156,16 @@
 <footer class="footer">
   <p>服装门店陈列检查助手 · 结论由 AI 辅助生成，不直接作为奖惩依据</p>
 </footer>
+
+<div class="modal-mask" id="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h3 class="modal-title" id="modal-title">提示</h3>
+    <p class="modal-text" id="modal-text"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" id="modal-close">知道了</button>
+    </div>
+  </div>
+</div>
 
 <script src="app.js"></script>
 </body>

@@ -100,7 +100,15 @@ data/                  ⚠ 运行产物（已被 .gitignore 忽略；可随时�
 ```bash
 python -m agent.cli --compare <前一次 inspection_id> [--after <复拍 inspection_id>] [--out 对照.md]
 # 接口（P1 前端用）：GET /api/inspections/{before_id}/compare/{after_id}
+# 网页入口：?inspection=<编号>&role=supervisor（督导端，含整改对照面板与疑似复核提示）
+#          ?inspection=<编号>&role=store      （门店端，同一份报告只回答"我要做什么"）
+# 注意：role 只是【视图参数】，不是权限控制——本期无账号体系，拿到链接的人都能切视角；权限属 P2
 ```
+
+**双视角（P1）**：`?role=store` 隐藏置信度 / 判定方式 / 标准溯源与整个「疑似」区块（督导确认前不算门店问题），
+只留结论、证据充分度、要改的问题与「请补拍 / 需人工」清单；`?role=supervisor` 增加疑似复核提示（处置入口是
+**P2 占位，不写回任何数据**）与整改对照面板；不带 `role` 时页面与本文件描述的原行为一致，两个参数都可与
+`?inspection=` / `?demo=1` 组合（督导把门店版链接直接发给店长）。见 `docs/prd/10-features/F09-Web上传与结果呈现.md` 视图 C。
 
 纯只读分析：不重新判图、不引入工单状态；**机位不同不许宣布"已整改"**，跨门店两个率都不硬算
 （`closure_metrics.metrics_reliable` 会标出这两个率能否当结论用）。
