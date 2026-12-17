@@ -18,7 +18,7 @@ python eval/run_eval.py --pred-dir data/inspections
 
 ## 种子集怎么来的
 
-`labels.json` 的每一条标注都来自 **`产品分析-服装门店陈列检查助手.md` §4.1**：我在 1600px 原图
+`labels.json` 的每一条标注都来自 **真实照片人工实测 §4.1**：我在 1600px 原图
 上逐块裁剪放大后人工确认过的结论（例如"store2 同一挂杆左密右疏"、"store3 叠装前缘错位"、
 "store2 衣架同款木质"、"store4 浅景深导致绝大多数细粒度项不可判"）。
 
@@ -60,5 +60,5 @@ python eval/run_eval.py --pred-dir data/inspections
 | `.research/store4.jpg` | Unsplash `photo-1489987707025-afc232f7ea0f` |
 
 复现步骤：按上表把 4 张图下到 `.research/`（文件名保持一致），再执行 §怎么跑 的命令即可。
-`labels.json` 的标注依据（哪张照片上看到了什么）写在《产品分析-服装门店陈列检查助手.md》§4.1 与附录 B，
+`labels.json` 的标注依据（哪张照片上看到了什么）写在 §4.1 的人工实测记录里，
 不依赖原图也能读懂；但没有原图**无法重跑一致性对照**，这一点在正式评测（200–1000 张）时会由真实门店照替代。

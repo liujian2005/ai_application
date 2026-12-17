@@ -59,7 +59,7 @@ agent/                 应用代码（本目录即"一个可运行的 agent"）
   cli.py               命令行入口
   web/                 单页前端（原生 HTML/CSS/JS，零构建）
 eval/                  评测 harness + 种子标注集（n=4，见 eval/README.md）
-tests/                 224 个测试
+tests/                 225 个测试（部分依赖本地真实素材，缺素材时自动跳过）
 scripts/               wizard / demo / smoke
 docs/
   raw/ prd/ adr/ output/
@@ -71,27 +71,29 @@ data/                  ⚠ 运行产物（已被 .gitignore 忽略；可随时�
 | 目录 / 文件 | 是什么 | 删了会怎样 |
 |---|---|---|
 | `agent/` | 应用代码：规则库、质量门控、判定引擎、VLM 客户端、HTTP、前端 | **不能删**，项目本体 |
-| `tests/` | 210 个测试 | 不能删（质量闸门） |
+| `tests/` | 225 个测试 | 不能删（质量闸门） |
 | `scripts/` | `wizard.sh` 配 Key 向导 / `demo.sh` 演示 / `smoke.sh` 冒烟 | 不能删 |
 | `eval/` | 评测 harness + 种子标注集 + 合成退化集脚本 | 不能删；其中 `eval/synth/images/`（28MB）**可删**，`python eval/synth/generate.py` 一条命令再生 |
 | `docs/` | `prd`（规格）`adr`（决策）`raw`（输入）`output`（验证与决策留档） | 不能删——**评审看的就是这里**；`output/archive/` 是 v1.0 时期的历史截图 |
 | `.agents/skills/` | 35 个项目级技能 + `skills-lock.json` | 可删（用户级 `~/.agents/skills/` 有同一份），但删了就不能随仓库复现 |
 | `data/` | 运行产物：检查记录 / HTML 报告 / 证据图 / 索引 | **可随时 `rm -rf data`**，代码与规则不受影响（会自动重建） |
 | `.research/` | 4 张真实素材 + 探针脚本 + 3 份报告 JSON | **照片必需**（`demo.sh` 依赖）；但它是第三方图库素材，不随仓库分发，换机器要按 `eval/README.md` 重下 |
-| 根目录 `*.md` | `项目要求.md`（题目）、`产品分析…md`（立项分析）、`02-项目开发全流程…md`（流程依据） | 不能删，是输入与依据 |
+| 根目录文档 | `README.md`（总览）、`CONTEXT.md`（领域词典与红线） | 不能删，是入口 |
 | `.env` | 模型凭据（已在 `.gitignore`） | 删了会回到 mock 演示模式（页面出现"演示模式"横幅） |
 
 **判断标准只有一条：能不能用一条命令重新生成**——能的是产物（可删），不能的是资产（要留）。当前仓库 **30MB**（清理前 165MB）。
 
 ---
 
-## 3. 题目七项输出的落点
+## 3. 七项输出的落点
 
-| 题目要求 | 实现位置 | 说明 |
+> 需求基线《项目要求.md》为内部资料，不随仓库分发；规则条目已完整落到 `agent/rules.yaml`（`source` 字段保留原文溯源标记）。
+
+| 需求项 | 实现位置 | 说明 |
 |---|---|---|
 | 1 是否合规 | `Report.result` + `result_reason` | **顺序即优先级（安全优先）**：有 **高/中** 严重度 finding → **不合规**（无视材料完整性与证据充分度——已确认的坏消息不需要完整材料背书）；否则 材料不全 或 证据充分度 < **70%**（`COMPLIANCE_MIN_SUFFICIENCY`）→ **无法判断**（合规必须建立在"确实看到了"之上；有低严重度 findings 时写明"已发现 N 项低严重度问题"）；材料完整且充分度达标 → 有 finding 判不合规、无 finding 判合规 |
 | 2 具体问题 | `findings[].issue` | 带量化差异，如"残余比 0.159 > 阈值 0.06" |
-| 3 对应检查标准 | `findings[].standard` + `source` + `rule_id` | 逐条溯源到《项目要求.md》的规则条目 |
+| 3 对应检查标准 | `findings[].standard` + `source` + `rule_id` | 逐条溯源到需求基线《项目要求.md》的规则条目（`source` 字段） |
 | 4 问题所在区域 | `region` + `camera` + `bbox` + 证据图 | 区域 = 机位 + 图内位置（如"叠装中岛 · 下中右"） |
 | 5 严重程度 | `findings[].severity` | **由规则库决定**，模型无权修改；高/中/低三级 |
 | 6 整改建议 | `remediation` + `suggested_deadline` | 规则模板 + 现场参数；期限按严重度（高 1 天/中 3 天/低 7 天） |

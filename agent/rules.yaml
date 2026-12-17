@@ -296,7 +296,7 @@ rules:
     requires_human: false
     remediation: "整理衣物褶皱，将吊牌收入衣物内侧"
     configurable: false
-    notes: "吊牌不外露归为视觉项（同级项目 store-display-checker 实测口径为 low）；题目里“中”指影响可售性或整洁，吊牌外露仅影响观感 → 降为低。小目标 + 遮挡双重短板，默认低置信 → 疑似"
+    notes: "吊牌不外露归为视觉项（同级项目 store-display-checker 实测口径为 low）；需求里“中”指影响可售性或整洁，吊牌外露仅影响观感 → 降为低。小目标 + 遮挡双重短板，默认低置信 → 疑似"
 
   - id: MD-004
     category: 模特
